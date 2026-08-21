@@ -169,8 +169,3 @@ Without API key → automatic fallback to **RULE_BASED_DEMO** mode.
 
 *Built for Challenge 16 – Economic Development | Gujarat Fisheries Intelligence*
 
-# Team members:
-1) Hinal Patel
-2) Hitaishi Alwani
-3) Jiya Pathak
-4) Pruthvi Patel
