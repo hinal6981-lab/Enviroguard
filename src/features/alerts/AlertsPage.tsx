@@ -120,7 +120,6 @@ export function AlertsPage() {
   return (
     <div className="space-y-5 lg:space-y-6">
       <PageHeader
-        eyebrow="Alert Management"
         title="Alerts"
         description="Manage model-based threshold alerts generated from valid retrieved environmental readings."
         action={

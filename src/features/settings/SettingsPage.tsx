@@ -217,7 +217,6 @@ export function SettingsPage() {
   return (
     <div className="space-y-5 lg:space-y-6">
       <PageHeader
-        eyebrow="Account & Workspace"
         title="Settings"
         description="Manage your authenticated EnviroGuard profile and review active monitoring configuration."
         action={

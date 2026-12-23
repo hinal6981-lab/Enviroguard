@@ -38,7 +38,6 @@ export function SensorsPage() {
   return (
     <div className="space-y-5 lg:space-y-6">
       <PageHeader
-        eyebrow="India-Wide Monitoring Infrastructure"
         title="Sensor Management"
         description="View verified government-operated monitoring stations across Indian States and Union Territories."
         action={

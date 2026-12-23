@@ -202,7 +202,6 @@ export function AnalyticsPage() {
   return (
     <div className="space-y-5 lg:space-y-6">
       <PageHeader
-        eyebrow="Pollutant Intelligence and Reports"
         title="Analytics"
         description="Compare modeled air quality metrics, examine historical trends, inspect factual insights and export CSV reports."
       />

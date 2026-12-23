@@ -217,7 +217,6 @@ export function PollutionMapPage() {
   return (
     <div className="space-y-5 lg:space-y-6">
       <PageHeader
-        eyebrow="India-Wide Spatial Monitoring"
         title="Pollution Map"
         description="Search any Indian city or Union Territory, inspect verified government stations where synced, and compare Open-Meteo / CAMS model estimates."
         action={

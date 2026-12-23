@@ -182,10 +182,7 @@ export function DashboardPage() {
     <div id="dashboard" className="space-y-5 lg:space-y-6">
       <section className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-[11px] font-bold tracking-[0.12em] text-sage-400 uppercase">
-            Environmental Overview
-          </p>
-          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-ink-strong sm:text-[26px]">
+          <h1 className="text-2xl font-bold tracking-tight text-ink-strong sm:text-[26px]">
             Regional Air Quality
           </h1>
           <p className="mt-1 text-sm text-ink-subtle">
