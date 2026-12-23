@@ -13,14 +13,17 @@ import {
 import { Panel } from '@/components/ui/Panel'
 import {
   getRangeLabel,
-  REGION_SERIES_COLORS,
+  getRegionSeriesColor,
 } from '@/features/analytics/utils/analyticsUtils'
 import { formatTimestamp } from '@/services/airQuality/aqiScale'
-import { MONITORED_REGIONS } from '@/services/airQuality/config'
-import type { MultiRegionHistorySeries } from '@/types/airQuality'
+import type {
+  MonitoredRegionConfig,
+  MultiRegionHistorySeries,
+} from '@/types/airQuality'
 
 interface TrendComparisonChartProps {
   series: MultiRegionHistorySeries | null
+  regions: MonitoredRegionConfig[]
   selectedRegionIds: string[]
   isLoading: boolean
   error: string | null
@@ -85,6 +88,7 @@ function MultiRegionTooltip({
 
 export function TrendComparisonChart({
   series,
+  regions,
   selectedRegionIds,
   isLoading,
   error,
@@ -181,15 +185,15 @@ export function TrendComparisonChart({
                 }
               />
               <Legend wrapperStyle={{ fontSize: 12, paddingTop: 10 }} />
-              {selectedRegionIds.map((regionId) => {
-                const region = MONITORED_REGIONS.find((r) => r.id === regionId)
+              {selectedRegionIds.map((regionId, idx) => {
+                const region = regions.find((r) => r.id === regionId)
                 return (
                   <Line
                     key={regionId}
                     type="monotone"
                     dataKey={regionId}
                     name={region?.shortName ?? regionId}
-                    stroke={REGION_SERIES_COLORS[regionId] ?? '#315c4a'}
+                    stroke={getRegionSeriesColor(regionId, idx)}
                     strokeWidth={2.2}
                     dot={false}
                     connectNulls={false}

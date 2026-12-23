@@ -13,11 +13,8 @@ import {
 import { Badge } from '@/components/ui/Badge'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Panel } from '@/components/ui/Panel'
-import { RegionalReferencePointsPanel } from '@/features/sensors/components/RegionalReferencePointsPanel'
-import { useAirQualitySnapshot } from '@/hooks/useAirQuality'
 import { useOfficialStations } from '@/hooks/useOfficialStations'
 import { cn } from '@/lib/cn'
-import { formatFreshnessLabel, formatTimestamp } from '@/services/airQuality/aqiScale'
 import {
   triggerStationSync,
   type OfficialStationProvider,
@@ -65,7 +62,6 @@ const UNAVAILABLE_HARDWARE_CAPABILITIES = [
 
 export function SensorsPage() {
   const [selectedState, setSelectedState] = useState<string>('all')
-  const { data, isLoading } = useAirQualitySnapshot()
   const officialState = useOfficialStations(selectedState)
 
   const [syncingProvider, setSyncingProvider] =
@@ -93,7 +89,7 @@ export function SensorsPage() {
       <PageHeader
         eyebrow="India-Wide Monitoring Infrastructure"
         title="Sensor Management"
-        description="View verified government-operated monitoring stations across Indian States & Union Territories alongside regional model reference points."
+        description="View verified government-operated monitoring stations across Indian States and Union Territories."
         action={
           <Badge
             tone={officialState.stations.length > 0 ? 'good' : 'info'}
@@ -199,67 +195,98 @@ export function SensorsPage() {
             </p>
           </div>
         ) : (
-          <div className="mt-4 overflow-x-auto">
-            <table className="w-full min-w-[720px] border-collapse text-left text-xs">
-              <thead>
-                <tr className="border-b border-border-subtle text-[11px] font-semibold tracking-wide text-ink-subtle uppercase">
-                  <th className="px-3 py-3">Station</th>
-                  <th className="px-3 py-3">City / State / Coords</th>
-                  <th className="px-3 py-3">Provider</th>
-                  <th className="px-3 py-3">Latest Observations</th>
-                  <th className="px-3 py-3">Freshness</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-border-muted">
-                {officialState.stations.map((station) => (
-                  <tr key={station.id} className="hover:bg-surface-muted/60">
-                    <td className="px-3 py-3.5">
+          <>
+            <div className="mt-4 space-y-3 md:hidden">
+              {officialState.stations.map((station) => (
+                <article
+                  key={station.id}
+                  className="rounded-xl border border-border-muted bg-canvas p-3.5 text-xs"
+                >
+                  <div className="flex flex-wrap items-start justify-between gap-2">
+                    <div className="min-w-0">
                       <p className="font-semibold text-ink">{station.name}</p>
                       <p className="mt-0.5 text-[11px] text-ink-subtle">
                         {station.stationCode || station.externalStationId}
                       </p>
-                    </td>
-                    <td className="px-3 py-3.5">
-                      <p className="font-medium text-ink">
-                        {station.city}, {station.state}
-                      </p>
-                      <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-ink-subtle tabular-nums">
-                        <MapPin size={11} aria-hidden="true" />
-                        {station.latitude.toFixed(4)}° N,{' '}
-                        {station.longitude.toFixed(4)}° E
-                      </p>
-                    </td>
-                    <td className="px-3 py-3.5">
-                      <Badge tone="good">{station.providerLabel}</Badge>
-                    </td>
-                    <td className="px-3 py-3.5 text-ink-secondary">
-                      {station.measurements.length === 0
-                        ? 'No readings'
-                        : station.measurements
-                            .slice(0, 4)
-                            .map(
-                              (m) =>
-                                `${m.pollutant.replace('_', '.').toUpperCase()}: ${m.value ?? 'N/A'} ${m.unit}`,
-                            )
-                            .join(' · ')}
-                    </td>
-                    <td className="px-3 py-3.5">
-                      <p className="font-semibold text-ink">
-                        {formatFreshnessLabel(station.freshness)}
-                      </p>
-                      <p className="mt-0.5 text-[11px] text-ink-subtle tabular-nums">
-                        {formatTimestamp(station.latestMeasuredAt)}
-                      </p>
-                    </td>
+                    </div>
+                    <Badge tone="good">{station.providerLabel}</Badge>
+                  </div>
+
+                  <p className="mt-2 font-medium text-ink">
+                    {station.city}, {station.state}
+                  </p>
+                  <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-ink-subtle tabular-nums">
+                    <MapPin size={11} aria-hidden="true" />
+                    {station.latitude.toFixed(4)}° N,{' '}
+                    {station.longitude.toFixed(4)}° E
+                  </p>
+
+                  <p className="mt-2 text-ink-secondary">
+                    {station.measurements.length === 0
+                      ? 'No readings'
+                      : station.measurements
+                          .slice(0, 4)
+                          .map(
+                            (m) =>
+                              `${m.pollutant.replace('_', '.').toUpperCase()}: ${m.value ?? 'N/A'} ${m.unit}`,
+                          )
+                          .join(' · ')}
+                  </p>
+                </article>
+              ))}
+            </div>
+
+            <div className="mt-4 hidden overflow-x-auto md:block">
+              <table className="w-full min-w-[680px] border-collapse text-left text-xs">
+                <thead>
+                  <tr className="border-b border-border-subtle text-[11px] font-semibold tracking-wide text-ink-subtle uppercase">
+                    <th className="px-3 py-3">Station</th>
+                    <th className="px-3 py-3">City / State / Coords</th>
+                    <th className="px-3 py-3">Provider</th>
+                    <th className="px-3 py-3">Latest Observations</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+                </thead>
+                <tbody className="divide-y divide-border-muted">
+                  {officialState.stations.map((station) => (
+                    <tr key={station.id} className="hover:bg-surface-muted/60">
+                      <td className="px-3 py-3.5">
+                        <p className="font-semibold text-ink">{station.name}</p>
+                        <p className="mt-0.5 text-[11px] text-ink-subtle">
+                          {station.stationCode || station.externalStationId}
+                        </p>
+                      </td>
+                      <td className="px-3 py-3.5">
+                        <p className="font-medium text-ink">
+                          {station.city}, {station.state}
+                        </p>
+                        <p className="mt-0.5 inline-flex items-center gap-1 text-[11px] text-ink-subtle tabular-nums">
+                          <MapPin size={11} aria-hidden="true" />
+                          {station.latitude.toFixed(4)}° N,{' '}
+                          {station.longitude.toFixed(4)}° E
+                        </p>
+                      </td>
+                      <td className="px-3 py-3.5">
+                        <Badge tone="good">{station.providerLabel}</Badge>
+                      </td>
+                      <td className="px-3 py-3.5 text-ink-secondary">
+                        {station.measurements.length === 0
+                          ? 'No readings'
+                          : station.measurements
+                              .slice(0, 4)
+                              .map(
+                                (m) =>
+                                  `${m.pollutant.replace('_', '.').toUpperCase()}: ${m.value ?? 'N/A'} ${m.unit}`,
+                              )
+                              .join(' · ')}
+                      </td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
+          </>
         )}
       </Panel>
-
-      <RegionalReferencePointsPanel snapshot={data} isLoading={isLoading} />
 
       <Panel
         title="Unavailable Hardware Telemetry"

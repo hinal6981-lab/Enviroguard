@@ -1,22 +1,28 @@
-import { Factory } from 'lucide-react'
+import { Factory, X } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { IndianCitySearchInput } from '@/components/ui/IndianCitySearchInput'
 import { Panel } from '@/components/ui/Panel'
 import { classifyUsAqi } from '@/services/airQuality/aqiScale'
+import type { IndiaPlaceResult } from '@/services/geocoding/openMeteoGeocoding'
 import type { LocationReading } from '@/types/airQuality'
 
 interface MonitoredLocationsPanelProps {
   locations: LocationReading[]
   isLoading: boolean
+  onAddLocation: (place: IndiaPlaceResult) => void
+  onRemoveLocation: (id: string) => void
 }
 
 export function MonitoredLocationsPanel({
   locations,
   isLoading,
+  onAddLocation,
+  onRemoveLocation,
 }: MonitoredLocationsPanelProps) {
   return (
     <Panel
-      title="Monitored Regions"
-      subtitle="US AQI model reference points (not CPCB stations)"
+      title="Tracked Locations"
+      subtitle="Modeled US AQI estimates — add any Indian city or town"
       action={
         <Link
           to="/map"
@@ -26,6 +32,14 @@ export function MonitoredLocationsPanel({
         </Link>
       }
     >
+      <div className="mt-3">
+        <IndianCitySearchInput
+          placeholder="Add any Indian city..."
+          ariaLabel="Add any Indian city to dashboard"
+          onSelectPlace={onAddLocation}
+        />
+      </div>
+
       {isLoading && locations.length === 0 ? (
         <div className="mt-4 space-y-3">
           {[1, 2, 3, 4].map((item) => (
@@ -60,7 +74,7 @@ export function MonitoredLocationsPanel({
                     {location.name}
                   </p>
                   <p className="mt-0.5 text-xs text-ink-subtle">
-                    {classification.shortLabel} · Model ref
+                    {classification.shortLabel} · Model estimate
                   </p>
                 </div>
 
@@ -76,6 +90,17 @@ export function MonitoredLocationsPanel({
                   className="h-2.5 w-2.5 shrink-0 rounded-full"
                   style={{ backgroundColor: classification.markerColor }}
                 />
+
+                {locations.length > 1 && (
+                  <button
+                    type="button"
+                    onClick={() => onRemoveLocation(location.id)}
+                    aria-label={`Remove ${location.shortName}`}
+                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-ink-subtle transition-colors hover:bg-surface-muted hover:text-ink"
+                  >
+                    <X size={14} aria-hidden="true" />
+                  </button>
+                )}
               </li>
             )
           })}

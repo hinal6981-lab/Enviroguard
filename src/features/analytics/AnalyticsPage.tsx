@@ -18,22 +18,24 @@ import {
   useAirQualitySnapshot,
   useMultiRegionHistory,
 } from '@/hooks/useAirQuality'
-import {
-  MONITORED_REGIONS,
-  TREND_METRIC_OPTIONS,
-} from '@/services/airQuality/config'
+import { useTrackedLocations } from '@/hooks/useTrackedLocations'
+import { TREND_METRIC_OPTIONS } from '@/services/airQuality/config'
 import {
   fetchUserPreferences,
   type UserPreferences,
 } from '@/services/supabase/preferencesRepository'
 import type { HistoryRange, TrendMetricKey } from '@/types/airQuality'
 
-const DEFAULT_REGION_IDS = MONITORED_REGIONS.map((region) => region.id)
 const DEFAULT_METRIC: TrendMetricKey = 'pm2_5'
 const DEFAULT_RANGE: HistoryRange = '7d'
 
 export function AnalyticsPage() {
   const { user } = useAuth()
+  const {
+    locations: trackedLocations,
+    addLocation,
+    removeLocation,
+  } = useTrackedLocations()
   const [savedPrefs, setSavedPrefs] = useState<{
     userId: string
     prefs: UserPreferences
@@ -76,16 +78,29 @@ export function AnalyticsPage() {
     }
   }, [user?.id])
 
+  const trackedLocationIds = useMemo(
+    () => trackedLocations.map((region) => region.id),
+    [trackedLocations],
+  )
   const activeSavedPrefs =
     user?.id && savedPrefs?.userId === user.id ? savedPrefs.prefs : null
-  const defaultRegionIds = activeSavedPrefs?.defaultRegions ?? DEFAULT_REGION_IDS
+  const savedValidRegionIds =
+    activeSavedPrefs?.defaultRegions.filter((id) =>
+      trackedLocationIds.includes(id),
+    ) ?? []
+  const defaultRegionIds =
+    savedValidRegionIds.length > 0 ? savedValidRegionIds : trackedLocationIds
   const defaultRange = activeSavedPrefs?.defaultHistoryRange ?? DEFAULT_RANGE
 
-  const selectedRegionIds = userRegionOverride ?? defaultRegionIds
+  const selectedRegionIds = useMemo(() => {
+    const raw = userRegionOverride ?? defaultRegionIds
+    const valid = raw.filter((id) => trackedLocationIds.includes(id))
+    return valid.length > 0 ? valid : trackedLocationIds
+  }, [defaultRegionIds, trackedLocationIds, userRegionOverride])
   const range = userRangeOverride ?? defaultRange
 
-  const snapshotState = useAirQualitySnapshot()
-  const historyState = useMultiRegionHistory(metric, range)
+  const snapshotState = useAirQualitySnapshot(trackedLocations)
+  const historyState = useMultiRegionHistory(metric, range, trackedLocations)
 
   const metricMeta =
     TREND_METRIC_OPTIONS.find((item) => item.value === metric) ??
@@ -195,6 +210,7 @@ export function AnalyticsPage() {
       )}
 
       <AnalyticsFiltersBar
+        regions={trackedLocations}
         selectedRegionIds={selectedRegionIds}
         metric={metric}
         range={range}
@@ -202,6 +218,8 @@ export function AnalyticsPage() {
         isLoading={snapshotState.isLoading || historyState.isLoading}
         hasCustomFilters={hasCustomFilters}
         onToggleRegion={handleToggleRegion}
+        onAddLocation={addLocation}
+        onRemoveLocation={removeLocation}
         onMetricChange={setMetric}
         onRangeChange={setUserRangeOverride}
         onClearFilters={handleClearFilters}
@@ -216,6 +234,7 @@ export function AnalyticsPage() {
       <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.5fr)_minmax(320px,1fr)]">
         <TrendComparisonChart
           series={historyState.data}
+          regions={trackedLocations}
           selectedRegionIds={selectedRegionIds}
           isLoading={historyState.isLoading}
           error={historyState.error}
@@ -243,6 +262,7 @@ export function AnalyticsPage() {
       <ReportExportPanel
         series={historyState.data}
         locations={allLocations}
+        regions={trackedLocations}
         selectedRegionIds={selectedRegionIds}
       />
 

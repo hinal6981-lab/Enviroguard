@@ -15,10 +15,13 @@ import { cn } from '@/lib/cn'
 import { formatTimestamp } from '@/services/airQuality/aqiScale'
 import {
   HISTORY_RANGE_OPTIONS,
-  MONITORED_REGIONS,
   TREND_METRIC_OPTIONS,
 } from '@/services/airQuality/config'
-import type { HistoryRange, TrendMetricKey } from '@/types/airQuality'
+import type {
+  HistoryRange,
+  MonitoredRegionConfig,
+  TrendMetricKey,
+} from '@/types/airQuality'
 
 interface TooltipEntry {
   value?: number | null
@@ -60,13 +63,22 @@ function TrendTooltip({
   )
 }
 
-export function AirQualityTrendPanel() {
+export function AirQualityTrendPanel({
+  regions,
+}: {
+  regions: MonitoredRegionConfig[]
+}) {
   const [range, setRange] = useState<HistoryRange>('7d')
   const [metric, setMetric] = useState<TrendMetricKey>('pm2_5')
   const [locationId, setLocationId] = useState<string>('all')
 
+  const effectiveLocationId =
+    locationId === 'all' || regions.some((r) => r.id === locationId)
+      ? locationId
+      : 'all'
+
   const { data, isLoading, isRefreshing, error, refresh } =
-    useAirQualityHistory(locationId, metric, range)
+    useAirQualityHistory(effectiveLocationId, metric, range, regions)
 
   const hasValidPoints =
     data?.points.some((point) => point.value !== null) ?? false
@@ -134,12 +146,12 @@ export function AirQualityTrendPanel() {
 
         <select
           aria-label="Select region"
-          value={locationId}
+          value={effectiveLocationId}
           onChange={(event) => setLocationId(event.target.value)}
           className="rounded-lg border border-border-input bg-surface px-2.5 py-1.5 text-xs font-medium text-ink-secondary focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-forest-600"
         >
-          <option value="all">All Default Regions (Mean)</option>
-          {MONITORED_REGIONS.map((region) => (
+          <option value="all">All Selected Locations (Mean)</option>
+          {regions.map((region) => (
             <option key={region.id} value={region.id}>
               {region.name}
             </option>
