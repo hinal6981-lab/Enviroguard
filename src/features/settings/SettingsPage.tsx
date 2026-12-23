@@ -7,6 +7,7 @@ import {
   Info,
   Loader2,
   LogOut,
+  RotateCcw,
   Save,
   Sliders,
   User,
@@ -18,14 +19,17 @@ import { Panel } from '@/components/ui/Panel'
 import { useAuth } from '@/features/auth/useAuth'
 import { cn } from '@/lib/cn'
 import { supabase } from '@/lib/supabaseClient'
-import { MONITORED_REGIONS } from '@/services/airQuality/config'
+import {
+  MONITORED_REGIONS,
+  TREND_METRIC_OPTIONS,
+} from '@/services/airQuality/config'
 import {
   DEFAULT_USER_PREFERENCES,
   fetchUserPreferences,
   upsertUserPreferences,
   type UserPreferences,
 } from '@/services/supabase/preferencesRepository'
-import type { HistoryRange } from '@/types/airQuality'
+import type { HistoryRange, TrendMetricKey } from '@/types/airQuality'
 
 const inputClassName =
   'w-full rounded-lg border border-border-input bg-canvas px-3 py-2 text-sm text-ink placeholder:text-ink-subtle focus-visible:outline-2 focus-visible:outline-offset-0 focus-visible:outline-forest-600 disabled:cursor-not-allowed disabled:opacity-75'
@@ -137,6 +141,24 @@ export function SettingsPage() {
     })
   }
 
+  const setPreferredMetric = (metric: TrendMetricKey) => {
+    setPrefSaveError(null)
+    setPrefSaveMessage(null)
+    setDraftPreferences({
+      ...preferences,
+      defaultTrendMetric: metric,
+    })
+  }
+
+  const setShowRecentAlerts = (show: boolean) => {
+    setPrefSaveError(null)
+    setPrefSaveMessage(null)
+    setDraftPreferences({
+      ...preferences,
+      showRecentAlerts: show,
+    })
+  }
+
   const setNotificationsEnabled = (enabled: boolean) => {
     setPrefSaveError(null)
     setPrefSaveMessage(null)
@@ -161,6 +183,31 @@ export function SettingsPage() {
         err instanceof Error
           ? err.message
           : 'Unable to save preferences to Supabase.',
+      )
+    } finally {
+      setIsSavingPrefs(false)
+    }
+  }
+
+  const handleResetPreferences = async () => {
+    if (!user?.id) return
+    setPrefSaveError(null)
+    setPrefSaveMessage(null)
+    setIsSavingPrefs(true)
+    try {
+      const resetPayload: UserPreferences = {
+        ...DEFAULT_USER_PREFERENCES,
+        trackedLocations: preferences.trackedLocations,
+      }
+      const saved = await upsertUserPreferences(user.id, resetPayload)
+      setLoadedPreferences(saved)
+      setDraftPreferences(null)
+      setPrefSaveMessage('Preferences reset to defaults in Supabase.')
+    } catch (err) {
+      setPrefSaveError(
+        err instanceof Error
+          ? err.message
+          : 'Unable to reset preferences in Supabase.',
       )
     } finally {
       setIsSavingPrefs(false)
@@ -377,7 +424,7 @@ export function SettingsPage() {
                 htmlFor="default-history-range"
                 className="mb-1.5 block text-xs font-semibold text-ink"
               >
-                Default Analytics Timeframe
+                Default Dashboard &amp; Analytics Timeframe
               </label>
               <select
                 id="default-history-range"
@@ -396,6 +443,51 @@ export function SettingsPage() {
 
             <div>
               <label
+                htmlFor="default-trend-metric"
+                className="mb-1.5 block text-xs font-semibold text-ink"
+              >
+                Default Dashboard Chart Parameter
+              </label>
+              <select
+                id="default-trend-metric"
+                value={preferences.defaultTrendMetric}
+                onChange={(event) =>
+                  setPreferredMetric(event.target.value as TrendMetricKey)
+                }
+                disabled={isSavingPrefs}
+                className={inputClassName}
+              >
+                {TREND_METRIC_OPTIONS.map((option) => (
+                  <option key={option.value} value={option.value}>
+                    {option.label}
+                  </option>
+                ))}
+              </select>
+            </div>
+
+            <label className="flex cursor-pointer items-start gap-3 rounded-lg border border-border-muted bg-canvas p-3 text-xs">
+              <input
+                type="checkbox"
+                checked={preferences.showRecentAlerts}
+                onChange={(event) =>
+                  setShowRecentAlerts(event.target.checked)
+                }
+                disabled={isSavingPrefs}
+                className="mt-0.5 h-4 w-4 rounded border-border-input accent-forest-600"
+              />
+              <span>
+                <span className="block font-semibold text-ink">
+                  Show Recent Alerts panel on Dashboard
+                </span>
+                <span className="mt-0.5 block text-ink-subtle">
+                  Toggle whether the Recent Alerts summary appears on your
+                  Dashboard.
+                </span>
+              </span>
+            </label>
+
+            <div>
+              <label
                 htmlFor="active-provider"
                 className="mb-1.5 block text-xs font-semibold text-ink"
               >
@@ -411,7 +503,16 @@ export function SettingsPage() {
               />
             </div>
 
-            <div className="flex justify-end pt-1">
+            <div className="flex flex-wrap items-center justify-end gap-2 pt-1">
+              <button
+                type="button"
+                onClick={() => void handleResetPreferences()}
+                disabled={isSavingPrefs}
+                className="inline-flex items-center gap-1.5 rounded-lg border border-border-input bg-surface px-3 py-2 text-xs font-semibold text-ink-secondary transition-colors hover:bg-surface-muted disabled:opacity-60"
+              >
+                <RotateCcw size={13} aria-hidden="true" />
+                Reset defaults
+              </button>
               <button
                 type="button"
                 onClick={() => void handleSavePreferences()}

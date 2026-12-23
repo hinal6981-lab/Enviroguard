@@ -11,7 +11,7 @@ import {
 import { Panel } from '@/components/ui/Panel'
 import {
   extractLocationMetric,
-  REGION_SERIES_COLORS,
+  getRegionSeriesColor,
 } from '@/features/analytics/utils/analyticsUtils'
 import { formatTimestamp } from '@/services/airQuality/aqiScale'
 import type { LocationReading, TrendMetricKey } from '@/types/airQuality'
@@ -89,16 +89,16 @@ export function LocationComparisonChart({
   return (
     <Panel
       title="Location Comparison"
-      subtitle={`Current ${metricLabel} (${resolvedUnit}) across selected regional model reference points`}
+      subtitle={`Current ${metricLabel} (${resolvedUnit}) across selected locations`}
     >
       <div className="mt-5 h-72 w-full sm:h-80">
         {isLoading && locations.length === 0 ? (
           <div className="flex h-full items-center justify-center rounded-xl bg-surface-muted text-xs text-ink-subtle">
-            Loading regional comparison...
+            Loading location comparison...
           </div>
         ) : validBars.length === 0 ? (
           <div className="flex h-full items-center justify-center rounded-xl border border-dashed border-border-input bg-surface-muted px-4 text-center text-xs text-ink-subtle">
-            Data unavailable for the selected regions.
+            Data unavailable for the selected locations.
           </div>
         ) : (
           <ResponsiveContainer width="100%" height="100%">
@@ -132,10 +132,10 @@ export function LocationComparisonChart({
                 }
               />
               <Bar dataKey="value" radius={[6, 6, 0, 0]} maxBarSize={56} isAnimationActive={false}>
-                {validBars.map((entry) => (
+                {validBars.map((entry, idx) => (
                   <Cell
                     key={entry.id}
-                    fill={REGION_SERIES_COLORS[entry.id] ?? '#315c4a'}
+                    fill={getRegionSeriesColor(entry.id, idx)}
                   />
                 ))}
               </Bar>
@@ -145,7 +145,7 @@ export function LocationComparisonChart({
       </div>
 
       <p className="mt-3 text-[11px] text-ink-subtle">
-        All values come from the same provider and unit ({resolvedUnit}) — regional model reference points, not physical CPCB/GPCB stations.
+        All values come from the same modeled provider and unit ({resolvedUnit}) — not physical CPCB/GPCB stations.
       </p>
     </Panel>
   )

@@ -194,6 +194,7 @@ export function AlertsPage() {
             sortBy={sortBy}
             hasDismissed={dismissedActiveCount > 0}
             dismissedCount={dismissedActiveCount}
+            isSyncing={isLoadingSync}
             onFilterChange={setFilter}
             onSearchChange={setSearchQuery}
             onSortChange={setSortBy}
@@ -260,6 +261,7 @@ export function AlertsPage() {
                 key={alert.id}
                 alert={alert}
                 isRead={readIds.includes(alert.id)}
+                isSyncing={isLoadingSync}
                 onViewDetails={handleViewDetails}
                 onToggleRead={handleToggleRead}
                 onDismiss={dismissAlert}

@@ -23,6 +23,7 @@ import {
   fetchUserPreferences,
   type UserPreferences,
 } from '@/services/supabase/preferencesRepository'
+import type { IndiaPlaceResult } from '@/services/geocoding/openMeteoGeocoding'
 import type { HistoryRange, TrendMetricKey } from '@/types/airQuality'
 
 const DEFAULT_METRIC: TrendMetricKey = 'pm2_5'
@@ -163,6 +164,23 @@ export function AnalyticsPage() {
     })
   }
 
+  const handleAddLocation = (place: IndiaPlaceResult) => {
+    addLocation(place)
+    setUserRegionOverride((prev) => {
+      const current = prev ?? defaultRegionIds
+      return current.includes(place.id) ? current : [...current, place.id]
+    })
+  }
+
+  const handleRemoveLocation = (regionId: string) => {
+    removeLocation(regionId)
+    setUserRegionOverride((prev) => {
+      if (!prev) return null
+      const next = prev.filter((id) => id !== regionId)
+      return next.length > 0 ? next : null
+    })
+  }
+
   const handleClearFilters = () => {
     setUserRegionOverride(null)
     setMetric(DEFAULT_METRIC)
@@ -217,8 +235,8 @@ export function AnalyticsPage() {
         isLoading={snapshotState.isLoading || historyState.isLoading}
         hasCustomFilters={hasCustomFilters}
         onToggleRegion={handleToggleRegion}
-        onAddLocation={addLocation}
-        onRemoveLocation={removeLocation}
+        onAddLocation={handleAddLocation}
+        onRemoveLocation={handleRemoveLocation}
         onMetricChange={setMetric}
         onRangeChange={setUserRangeOverride}
         onClearFilters={handleClearFilters}

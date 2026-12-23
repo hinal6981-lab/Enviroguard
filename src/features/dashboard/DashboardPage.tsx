@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   Activity,
   AlertCircle,
@@ -12,17 +12,65 @@ import { MetricCard } from '@/features/dashboard/components/MetricCard'
 import { MonitoredLocationsPanel } from '@/features/dashboard/components/MonitoredLocationsPanel'
 import { RecentAlertsPanel } from '@/features/dashboard/components/RecentAlertsPanel'
 import { useAlertPreferences } from '@/features/alerts/hooks/useAlertPreferences'
+import { useAuth } from '@/features/auth/useAuth'
 import { useAirQualitySnapshot } from '@/hooks/useAirQuality'
 import { useOfficialStations } from '@/hooks/useOfficialStations'
 import { useTrackedLocations } from '@/hooks/useTrackedLocations'
 import { cn } from '@/lib/cn'
 import { generateAlertsFromSnapshot } from '@/services/airQuality/alertRules'
 import { classifyUsAqi } from '@/services/airQuality/aqiScale'
+import {
+  DEFAULT_USER_PREFERENCES,
+  fetchUserPreferences,
+  type UserPreferences,
+} from '@/services/supabase/preferencesRepository'
 import type { MetricItem } from '@/types/enviroguard'
 
 export function DashboardPage() {
+  const { user, isConfigured } = useAuth()
+  const [savedPrefs, setSavedPrefs] = useState<{
+    userId: string
+    prefs: UserPreferences
+  } | null>(null)
+
+  useEffect(() => {
+    const targetUserId = user && isConfigured ? user.id : null
+    let active = true
+
+    if (!targetUserId) {
+      void Promise.resolve().then(() => {
+        if (!active) return
+        setSavedPrefs(null)
+      })
+      return () => {
+        active = false
+      }
+    }
+
+    fetchUserPreferences(targetUserId)
+      .then((prefs) => {
+        if (!active) return
+        setSavedPrefs({ userId: targetUserId, prefs })
+      })
+      .catch(() => {
+        // Fallback silently to defaults if preferences fail to load
+      })
+
+    return () => {
+      active = false
+    }
+  }, [isConfigured, user])
+
+  const activePrefs =
+    user?.id && savedPrefs?.userId === user.id
+      ? savedPrefs.prefs
+      : DEFAULT_USER_PREFERENCES
+
   const {
     locations: trackedLocations,
+    isSyncedWithAccount,
+    isLoadingSync,
+    syncError,
     addLocation,
     removeLocation,
   } = useTrackedLocations()
@@ -191,20 +239,29 @@ export function DashboardPage() {
       </section>
 
       <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(320px,1fr)]">
-        <AirQualityTrendPanel regions={trackedLocations} />
+        <AirQualityTrendPanel
+          regions={trackedLocations}
+          defaultRange={activePrefs.defaultHistoryRange}
+          defaultMetric={activePrefs.defaultTrendMetric}
+        />
         <MonitoredLocationsPanel
           locations={data?.locations ?? []}
           isLoading={isLoading}
+          isSyncedWithAccount={isSyncedWithAccount}
+          isLoadingSync={isLoadingSync}
+          syncError={syncError}
           onAddLocation={addLocation}
           onRemoveLocation={removeLocation}
         />
       </section>
 
-      <RecentAlertsPanel
-        alerts={generatedAlerts}
-        isLoading={isLoading}
-        hasData={data !== null}
-      />
+      {activePrefs.showRecentAlerts && (
+        <RecentAlertsPanel
+          alerts={generatedAlerts}
+          isLoading={isLoading}
+          hasData={data !== null}
+        />
+      )}
     </div>
   )
 }
