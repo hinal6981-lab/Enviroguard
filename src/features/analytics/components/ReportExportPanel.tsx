@@ -6,21 +6,23 @@ import {
   downloadCsvFile,
   getRangeLabel,
 } from '@/features/analytics/utils/analyticsUtils'
-import { MONITORED_REGIONS } from '@/services/airQuality/config'
 import type {
   LocationReading,
+  MonitoredRegionConfig,
   MultiRegionHistorySeries,
 } from '@/types/airQuality'
 
 interface ReportExportPanelProps {
   series: MultiRegionHistorySeries | null
   locations: LocationReading[]
+  regions: MonitoredRegionConfig[]
   selectedRegionIds: string[]
 }
 
 export function ReportExportPanel({
   series,
   locations,
+  regions,
   selectedRegionIds,
 }: ReportExportPanelProps) {
   const [exportScope, setExportScope] = useState<string>('selected')
@@ -80,7 +82,7 @@ export function ReportExportPanel({
                 Currently Selected ({selectedRegionIds.length} region
                 {selectedRegionIds.length === 1 ? '' : 's'})
               </option>
-              {MONITORED_REGIONS.map((region) => (
+              {regions.map((region) => (
                 <option key={region.id} value={region.id}>
                   {region.name}
                 </option>

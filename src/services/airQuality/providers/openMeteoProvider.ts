@@ -17,6 +17,7 @@ import type {
   HistoricalSeries,
   HistoryRange,
   LocationReading,
+  MonitoredRegionConfig,
   MultiRegionHistoryPoint,
   MultiRegionHistorySeries,
   TrendMetricKey,
@@ -85,9 +86,11 @@ async function fetchJson<T>(url: string, signal?: AbortSignal): Promise<T> {
 
 export async function fetchOpenMeteoSnapshot(
   signal?: AbortSignal,
+  regions: MonitoredRegionConfig[] = MONITORED_REGIONS,
 ): Promise<AirQualitySnapshot> {
-  const latitudes = MONITORED_REGIONS.map((r) => r.latitude).join(',')
-  const longitudes = MONITORED_REGIONS.map((r) => r.longitude).join(',')
+  const activeRegions = regions.length > 0 ? regions : MONITORED_REGIONS
+  const latitudes = activeRegions.map((r) => r.latitude).join(',')
+  const longitudes = activeRegions.map((r) => r.longitude).join(',')
 
   const aqParams = new URLSearchParams({
     latitude: latitudes,
@@ -118,7 +121,7 @@ export async function fetchOpenMeteoSnapshot(
   const aqList = normalizeBatch(aqPayload)
   const weatherList = weatherPayload ? normalizeBatch(weatherPayload) : []
 
-  const locations: LocationReading[] = MONITORED_REGIONS.map((region, index) => {
+  const locations: LocationReading[] = activeRegions.map((region, index) => {
     const aq = aqList[index]
     const weather = weatherList[index]
     const current = aq?.current
@@ -221,9 +224,17 @@ export async function fetchOpenMeteoHistory(options: {
   locationId: string
   metric: TrendMetricKey
   range: HistoryRange
+  regions?: MonitoredRegionConfig[]
   signal?: AbortSignal
 }): Promise<HistoricalSeries> {
-  const { locationId, metric, range, signal } = options
+  const {
+    locationId,
+    metric,
+    range,
+    regions = MONITORED_REGIONS,
+    signal,
+  } = options
+  const activeRegions = regions.length > 0 ? regions : MONITORED_REGIONS
   const rangeMeta =
     HISTORY_RANGE_OPTIONS.find((item) => item.value === range) ??
     HISTORY_RANGE_OPTIONS[1]
@@ -233,8 +244,8 @@ export async function fetchOpenMeteoHistory(options: {
 
   const isAllRegions = locationId === 'all'
   const targetRegions = isAllRegions
-    ? MONITORED_REGIONS
-    : MONITORED_REGIONS.filter((r) => r.id === locationId)
+    ? activeRegions
+    : activeRegions.filter((r) => r.id === locationId)
 
   if (targetRegions.length === 0) {
     throw new Error('Selected monitoring region was not found.')
@@ -404,9 +415,16 @@ export async function fetchOpenMeteoPointReading(options: {
 export async function fetchOpenMeteoMultiRegionHistory(options: {
   metric: TrendMetricKey
   range: HistoryRange
+  regions?: MonitoredRegionConfig[]
   signal?: AbortSignal
 }): Promise<MultiRegionHistorySeries> {
-  const { metric, range, signal } = options
+  const {
+    metric,
+    range,
+    regions = MONITORED_REGIONS,
+    signal,
+  } = options
+  const activeRegions = regions.length > 0 ? regions : MONITORED_REGIONS
   const rangeMeta =
     HISTORY_RANGE_OPTIONS.find((item) => item.value === range) ??
     HISTORY_RANGE_OPTIONS[1]
@@ -415,8 +433,8 @@ export async function fetchOpenMeteoMultiRegionHistory(options: {
     TREND_METRIC_OPTIONS[0]
 
   const params = new URLSearchParams({
-    latitude: MONITORED_REGIONS.map((r) => r.latitude).join(','),
-    longitude: MONITORED_REGIONS.map((r) => r.longitude).join(','),
+    latitude: activeRegions.map((r) => r.latitude).join(','),
+    longitude: activeRegions.map((r) => r.longitude).join(','),
     hourly: metric,
     past_days: String(rangeMeta.pastDays),
     forecast_days: '0',
@@ -433,7 +451,7 @@ export async function fetchOpenMeteoMultiRegionHistory(options: {
 
   const points: MultiRegionHistoryPoint[] = times.map((time, index) => {
     const values: Record<string, number | null> = {}
-    MONITORED_REGIONS.forEach((region, regionIdx) => {
+    activeRegions.forEach((region, regionIdx) => {
       values[region.id] = toFiniteOrNull(list[regionIdx]?.hourly?.[metric]?.[index])
     })
 
@@ -456,7 +474,7 @@ export async function fetchOpenMeteoMultiRegionHistory(options: {
     range,
     fetchedAt: new Date().toISOString(),
     fromCache: false,
-    regionIds: MONITORED_REGIONS.map((r) => r.id),
+    regionIds: activeRegions.map((r) => r.id),
     points: trimmedPoints,
   }
 }

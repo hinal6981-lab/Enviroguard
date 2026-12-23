@@ -203,7 +203,7 @@ export function ThresholdManagerPanel({
         </div>
       }
     >
-      {isOpen ? (
+      {isOpen && (
         <div className="mt-4 space-y-3">
           <div className="flex items-start gap-2 rounded-lg border border-status-info-dot/25 bg-status-info-bg/60 px-3.5 py-2.5 text-xs text-status-info-text">
             <Info size={14} aria-hidden="true" className="mt-0.5 shrink-0" />
@@ -234,10 +234,6 @@ export function ThresholdManagerPanel({
             ))}
           </div>
         </div>
-      ) : (
-        <p className="mt-3 text-xs text-ink-subtle">
-          Click <strong>Configure thresholds</strong> to inspect or customize local alert breakpoints for US AQI, PM2.5, PM10, NO2, SO2, CO, and O3.
-        </p>
       )}
     </Panel>
   )

@@ -146,46 +146,15 @@ export function PollutionMapPage() {
   }
 
   const allModelLocations = useMemo(() => {
-    const base = data?.locations ?? []
-    if (searchedModelReading && !base.some((l) => l.id === searchedModelReading.id)) {
-      return [searchedModelReading, ...base]
-    }
-    return base
-  }, [data, searchedModelReading])
+    return searchedModelReading ? [searchedModelReading] : []
+  }, [searchedModelReading])
 
   const filteredLocations = useMemo(() => {
     if (!showModelPoints) return []
-    const query = searchQuery.trim().toLowerCase()
-
-    return allModelLocations.filter((location) => {
-      if (
-        searchedModelReading &&
-        location.id === searchedModelReading.id
-      ) {
-        return matchesFilter(location.aqi, categoryFilter)
-      }
-
-      const matchesText =
-        !query ||
-        location.name.toLowerCase().includes(query) ||
-        location.shortName.toLowerCase().includes(query) ||
-        location.zoneType.toLowerCase().includes(query)
-
-      const matchesState =
-        selectedState === 'all' ||
-        (selectedState === 'Gujarat' &&
-          ['vapi', 'ankleshwar', 'vatva', 'vadodara'].includes(location.id))
-
-      return matchesText && matchesState && matchesFilter(location.aqi, categoryFilter)
-    })
-  }, [
-    allModelLocations,
-    searchedModelReading,
-    searchQuery,
-    selectedState,
-    categoryFilter,
-    showModelPoints,
-  ])
+    return allModelLocations.filter((location) =>
+      matchesFilter(location.aqi, categoryFilter),
+    )
+  }, [allModelLocations, categoryFilter, showModelPoints])
 
   const filteredOfficialStations = useMemo(() => {
     if (!showOfficialStations) return []
@@ -263,13 +232,13 @@ export function PollutionMapPage() {
         className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
       >
         <StatCard
-          label="Model Reference Points"
-          value={data ? String(allModelLocations.length) : '—'}
+          label="Explored Model Locations"
+          value={String(allModelLocations.length)}
           badgeLabel="Open-Meteo"
           detail={
             searchedPlace
-              ? `Includes ${searchedPlace.name} (${searchedPlace.state})`
-              : 'Default reference regions + searched cities'
+              ? `${searchedPlace.name} (${searchedPlace.state})`
+              : 'Search any Indian city above'
           }
           icon={MapPin}
           tone="good"
@@ -322,11 +291,7 @@ export function PollutionMapPage() {
                 : 'N/A'
           }
           badgeLabel={data?.fromCache ? 'Cached (10m)' : 'Open-Meteo'}
-          detail={
-            data?.latestMeasurementAt
-              ? `Updated ${formatTimestamp(data.latestMeasurementAt)}`
-              : 'Awaiting response'
-          }
+          detail={data ? 'Open-Meteo / CAMS atmospheric model' : 'Awaiting response'}
           icon={Compass}
           tone="info"
         />

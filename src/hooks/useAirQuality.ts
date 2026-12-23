@@ -8,6 +8,7 @@ import type {
   AirQualitySnapshot,
   HistoricalSeries,
   HistoryRange,
+  MonitoredRegionConfig,
   MultiRegionHistorySeries,
   TrendMetricKey,
 } from '@/types/airQuality'
@@ -26,9 +27,12 @@ interface RequestState<T> {
   resolvedKey: string | null
 }
 
-export function useAirQualitySnapshot(): AsyncState<AirQualitySnapshot> {
+export function useAirQualitySnapshot(
+  regions?: MonitoredRegionConfig[],
+): AsyncState<AirQualitySnapshot> {
   const [refreshTick, setRefreshTick] = useState(0)
-  const requestKey = `snapshot:${refreshTick}`
+  const regionSig = regions ? regions.map((r) => r.id).join(',') : 'default'
+  const requestKey = `snapshot:${regionSig}:${refreshTick}`
 
   const [state, setState] = useState<RequestState<AirQualitySnapshot>>({
     data: null,
@@ -41,6 +45,7 @@ export function useAirQualitySnapshot(): AsyncState<AirQualitySnapshot> {
     const isManualRefresh = refreshTick > 0
 
     getAirQualitySnapshot({
+      regions,
       forceRefresh: isManualRefresh,
       signal: controller.signal,
     })
@@ -68,7 +73,7 @@ export function useAirQualitySnapshot(): AsyncState<AirQualitySnapshot> {
     return () => {
       controller.abort()
     }
-  }, [refreshTick, requestKey])
+  }, [refreshTick, regionSig, regions, requestKey])
 
   const refresh = useCallback(() => {
     setRefreshTick((tick) => tick + 1)
@@ -89,9 +94,11 @@ export function useAirQualityHistory(
   locationId: string,
   metric: TrendMetricKey,
   range: HistoryRange,
+  regions?: MonitoredRegionConfig[],
 ): AsyncState<HistoricalSeries> {
   const [refreshTick, setRefreshTick] = useState(0)
-  const requestKey = `history:${locationId}:${metric}:${range}:${refreshTick}`
+  const regionSig = regions ? regions.map((r) => r.id).join(',') : 'default'
+  const requestKey = `history:${regionSig}:${locationId}:${metric}:${range}:${refreshTick}`
 
   const [state, setState] = useState<RequestState<HistoricalSeries>>({
     data: null,
@@ -107,6 +114,7 @@ export function useAirQualityHistory(
       locationId,
       metric,
       range,
+      regions,
       forceRefresh: isManualRefresh,
       signal: controller.signal,
     })
@@ -134,7 +142,7 @@ export function useAirQualityHistory(
     return () => {
       controller.abort()
     }
-  }, [locationId, metric, range, refreshTick, requestKey])
+  }, [locationId, metric, range, refreshTick, regionSig, regions, requestKey])
 
   const refresh = useCallback(() => {
     setRefreshTick((tick) => tick + 1)
@@ -154,9 +162,11 @@ export function useAirQualityHistory(
 export function useMultiRegionHistory(
   metric: TrendMetricKey,
   range: HistoryRange,
+  regions?: MonitoredRegionConfig[],
 ): AsyncState<MultiRegionHistorySeries> {
   const [refreshTick, setRefreshTick] = useState(0)
-  const requestKey = `multi-history:${metric}:${range}:${refreshTick}`
+  const regionSig = regions ? regions.map((r) => r.id).join(',') : 'default'
+  const requestKey = `multi-history:${regionSig}:${metric}:${range}:${refreshTick}`
 
   const [state, setState] = useState<RequestState<MultiRegionHistorySeries>>({
     data: null,
@@ -171,6 +181,7 @@ export function useMultiRegionHistory(
     getMultiRegionHistory({
       metric,
       range,
+      regions,
       forceRefresh: isManualRefresh,
       signal: controller.signal,
     })
@@ -198,7 +209,7 @@ export function useMultiRegionHistory(
     return () => {
       controller.abort()
     }
-  }, [metric, range, refreshTick, requestKey])
+  }, [metric, range, refreshTick, regionSig, regions, requestKey])
 
   const refresh = useCallback(() => {
     setRefreshTick((tick) => tick + 1)

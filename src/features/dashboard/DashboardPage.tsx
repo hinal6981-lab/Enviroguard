@@ -15,6 +15,7 @@ import { RecentAlertsPanel } from '@/features/dashboard/components/RecentAlertsP
 import { useAlertPreferences } from '@/features/alerts/hooks/useAlertPreferences'
 import { useAirQualitySnapshot } from '@/hooks/useAirQuality'
 import { useOfficialStations } from '@/hooks/useOfficialStations'
+import { useTrackedLocations } from '@/hooks/useTrackedLocations'
 import { cn } from '@/lib/cn'
 import { generateAlertsFromSnapshot } from '@/services/airQuality/alertRules'
 import {
@@ -25,8 +26,13 @@ import {
 import type { MetricItem } from '@/types/enviroguard'
 
 export function DashboardPage() {
+  const {
+    locations: trackedLocations,
+    addLocation,
+    removeLocation,
+  } = useTrackedLocations()
   const { data, isLoading, isRefreshing, error, refresh } =
-    useAirQualitySnapshot()
+    useAirQualitySnapshot(trackedLocations)
   const officialState = useOfficialStations()
   const { thresholds, dismissedIds } = useAlertPreferences()
 
@@ -52,7 +58,7 @@ export function DashboardPage() {
         ? aqiClassification.shortLabel
         : 'Unavailable',
       detail: data
-        ? 'Mean across default model reference points'
+        ? `Mean across ${trackedLocations.length} selected location(s)`
         : 'Open-Meteo us_aqi (model)',
       icon: Wind,
       tone: aqiClassification.tone,
@@ -140,7 +146,7 @@ export function DashboardPage() {
             Regional Air Quality
           </h1>
           <p className="mt-1 text-sm text-ink-subtle">
-            India-wide air-quality platform — default modeled overview for Vapi, Ankleshwar, Vatva, and Vadodara, plus live official stations where synced.
+            India-wide air-quality overview — add or remove any Indian city to inspect modeled estimates alongside synced official stations.
           </p>
         </div>
 
@@ -193,7 +199,7 @@ export function DashboardPage() {
 
       <section
         aria-label="Key environmental metrics"
-        className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4"
+        className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4"
       >
         {liveMetrics.map((metric) => (
           <MetricCard key={metric.id} metric={metric} />
@@ -201,10 +207,12 @@ export function DashboardPage() {
       </section>
 
       <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(320px,1fr)]">
-        <AirQualityTrendPanel />
+        <AirQualityTrendPanel regions={trackedLocations} />
         <MonitoredLocationsPanel
           locations={data?.locations ?? []}
           isLoading={isLoading}
+          onAddLocation={addLocation}
+          onRemoveLocation={removeLocation}
         />
       </section>
 

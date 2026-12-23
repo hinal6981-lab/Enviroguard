@@ -14,6 +14,24 @@ export const REGION_SERIES_COLORS: Record<string, string> = {
   vadodara: '#6e9a78', // sage green
 }
 
+const FALLBACK_SERIES_PALETTE = [
+  '#315c4a',
+  '#c97b32',
+  '#4e85a2',
+  '#6e9a78',
+  '#8b5cf6',
+  '#d97724',
+  '#0f766e',
+  '#be123c',
+]
+
+export function getRegionSeriesColor(regionId: string, index = 0): string {
+  return (
+    REGION_SERIES_COLORS[regionId] ??
+    FALLBACK_SERIES_PALETTE[index % FALLBACK_SERIES_PALETTE.length]
+  )
+}
+
 export function extractLocationMetric(
   location: LocationReading,
   metric: TrendMetricKey,

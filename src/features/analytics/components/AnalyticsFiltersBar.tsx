@@ -1,14 +1,20 @@
-import { RotateCcw, RefreshCw } from 'lucide-react'
+import { RefreshCw, RotateCcw, X } from 'lucide-react'
+import { IndianCitySearchInput } from '@/components/ui/IndianCitySearchInput'
+import { getRegionSeriesColor } from '@/features/analytics/utils/analyticsUtils'
 import { cn } from '@/lib/cn'
 import {
   HISTORY_RANGE_OPTIONS,
-  MONITORED_REGIONS,
   TREND_METRIC_OPTIONS,
 } from '@/services/airQuality/config'
-import { REGION_SERIES_COLORS } from '@/features/analytics/utils/analyticsUtils'
-import type { HistoryRange, TrendMetricKey } from '@/types/airQuality'
+import type { IndiaPlaceResult } from '@/services/geocoding/openMeteoGeocoding'
+import type {
+  HistoryRange,
+  MonitoredRegionConfig,
+  TrendMetricKey,
+} from '@/types/airQuality'
 
 interface AnalyticsFiltersBarProps {
+  regions: MonitoredRegionConfig[]
   selectedRegionIds: string[]
   metric: TrendMetricKey
   range: HistoryRange
@@ -16,6 +22,8 @@ interface AnalyticsFiltersBarProps {
   isLoading: boolean
   hasCustomFilters: boolean
   onToggleRegion: (regionId: string) => void
+  onAddLocation: (place: IndiaPlaceResult) => void
+  onRemoveLocation: (regionId: string) => void
   onMetricChange: (metric: TrendMetricKey) => void
   onRangeChange: (range: HistoryRange) => void
   onClearFilters: () => void
@@ -23,6 +31,7 @@ interface AnalyticsFiltersBarProps {
 }
 
 export function AnalyticsFiltersBar({
+  regions,
   selectedRegionIds,
   metric,
   range,
@@ -30,6 +39,8 @@ export function AnalyticsFiltersBar({
   isLoading,
   hasCustomFilters,
   onToggleRegion,
+  onAddLocation,
+  onRemoveLocation,
   onMetricChange,
   onRangeChange,
   onClearFilters,
@@ -44,42 +55,62 @@ export function AnalyticsFiltersBar({
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2">
             <span className="text-xs font-semibold text-ink-muted">
-              Regional Reference Points:
+              Locations:
             </span>
-            {MONITORED_REGIONS.map((region) => {
+            {regions.map((region, idx) => {
               const isSelected = selectedRegionIds.includes(region.id)
               const isLastSelected = isSelected && selectedRegionIds.length === 1
               return (
-                <button
+                <span
                   key={region.id}
-                  type="button"
-                  onClick={() => onToggleRegion(region.id)}
-                  disabled={isLastSelected}
-                  aria-pressed={isSelected}
-                  title={
-                    isLastSelected
-                      ? 'At least one region must remain selected'
-                      : `Toggle ${region.name}`
-                  }
                   className={cn(
-                    'inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-semibold transition-colors disabled:cursor-not-allowed',
+                    'inline-flex items-center gap-1 rounded-full border pl-3 pr-1.5 py-1 text-xs font-semibold transition-colors',
                     isSelected
                       ? 'border-forest-600/30 bg-sage-50 text-forest-700'
-                      : 'border-border-input bg-surface text-ink-muted hover:bg-surface-muted',
+                      : 'border-border-input bg-surface text-ink-muted',
                   )}
                 >
-                  <span
-                    aria-hidden="true"
-                    className={cn('h-2 w-2 rounded-full', !isSelected && 'opacity-35')}
-                    style={{ backgroundColor: REGION_SERIES_COLORS[region.id] }}
-                  />
-                  {region.shortName}
-                </button>
+                  <button
+                    type="button"
+                    onClick={() => onToggleRegion(region.id)}
+                    disabled={isLastSelected}
+                    aria-pressed={isSelected}
+                    title={
+                      isLastSelected
+                        ? 'At least one location must remain selected'
+                        : `Toggle ${region.name}`
+                    }
+                    className="inline-flex items-center gap-1.5 disabled:cursor-not-allowed"
+                  >
+                    <span
+                      aria-hidden="true"
+                      className={cn('h-2 w-2 rounded-full', !isSelected && 'opacity-35')}
+                      style={{ backgroundColor: getRegionSeriesColor(region.id, idx) }}
+                    />
+                    {region.shortName}
+                  </button>
+                  {regions.length > 1 && (
+                    <button
+                      type="button"
+                      onClick={() => onRemoveLocation(region.id)}
+                      aria-label={`Remove ${region.shortName}`}
+                      className="inline-flex h-4 w-4 items-center justify-center rounded-full text-ink-subtle transition-colors hover:bg-surface-muted hover:text-ink"
+                    >
+                      <X size={11} aria-hidden="true" />
+                    </button>
+                  )}
+                </span>
               )
             })}
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
+            <IndianCitySearchInput
+              placeholder="Add Indian city to compare..."
+              ariaLabel="Add Indian city to analytics comparison"
+              onSelectPlace={onAddLocation}
+            />
+
             {hasCustomFilters && (
               <button
                 type="button"

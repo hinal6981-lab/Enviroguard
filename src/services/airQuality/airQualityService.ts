@@ -3,7 +3,7 @@ import {
   getCachedValue,
   setCachedValue,
 } from '@/services/airQuality/cache'
-import { CACHE_TTL_MS } from '@/services/airQuality/config'
+import { CACHE_TTL_MS, MONITORED_REGIONS } from '@/services/airQuality/config'
 import {
   fetchOpenMeteoHistory,
   fetchOpenMeteoMultiRegionHistory,
@@ -15,28 +15,35 @@ import type {
   HistoricalSeries,
   HistoryRange,
   LocationReading,
+  MonitoredRegionConfig,
   MultiRegionHistorySeries,
   TrendMetricKey,
 } from '@/types/airQuality'
 
 const CACHE_PREFIX = 'enviroguard:aq:v1:'
-const SNAPSHOT_CACHE_KEY = `${CACHE_PREFIX}snapshot:open-meteo`
+
+function getRegionsSignature(regions?: MonitoredRegionConfig[]): string {
+  const list = regions && regions.length > 0 ? regions : MONITORED_REGIONS
+  return list.map((r) => r.id).join(',')
+}
 
 export async function getAirQualitySnapshot(options?: {
+  regions?: MonitoredRegionConfig[]
   forceRefresh?: boolean
   signal?: AbortSignal
 }): Promise<AirQualitySnapshot> {
-  const { forceRefresh = false, signal } = options ?? {}
+  const { regions, forceRefresh = false, signal } = options ?? {}
+  const cacheKey = `${CACHE_PREFIX}snapshot:open-meteo:${getRegionsSignature(regions)}`
 
   if (!forceRefresh) {
-    const cached = getCachedValue<AirQualitySnapshot>(SNAPSHOT_CACHE_KEY)
+    const cached = getCachedValue<AirQualitySnapshot>(cacheKey)
     if (cached) {
       return { ...cached, fromCache: true }
     }
   }
 
-  const fresh = await fetchOpenMeteoSnapshot(signal)
-  setCachedValue(SNAPSHOT_CACHE_KEY, fresh, CACHE_TTL_MS)
+  const fresh = await fetchOpenMeteoSnapshot(signal, regions)
+  setCachedValue(cacheKey, fresh, CACHE_TTL_MS)
   return fresh
 }
 
@@ -44,11 +51,19 @@ export async function getAirQualityHistory(options: {
   locationId: string
   metric: TrendMetricKey
   range: HistoryRange
+  regions?: MonitoredRegionConfig[]
   forceRefresh?: boolean
   signal?: AbortSignal
 }): Promise<HistoricalSeries> {
-  const { locationId, metric, range, forceRefresh = false, signal } = options
-  const cacheKey = `${CACHE_PREFIX}history:${locationId}:${metric}:${range}`
+  const {
+    locationId,
+    metric,
+    range,
+    regions,
+    forceRefresh = false,
+    signal,
+  } = options
+  const cacheKey = `${CACHE_PREFIX}history:${getRegionsSignature(regions)}:${locationId}:${metric}:${range}`
 
   if (!forceRefresh) {
     const cached = getCachedValue<HistoricalSeries>(cacheKey)
@@ -61,6 +76,7 @@ export async function getAirQualityHistory(options: {
     locationId,
     metric,
     range,
+    regions,
     signal,
   })
   setCachedValue(cacheKey, fresh, CACHE_TTL_MS)
@@ -70,11 +86,12 @@ export async function getAirQualityHistory(options: {
 export async function getMultiRegionHistory(options: {
   metric: TrendMetricKey
   range: HistoryRange
+  regions?: MonitoredRegionConfig[]
   forceRefresh?: boolean
   signal?: AbortSignal
 }): Promise<MultiRegionHistorySeries> {
-  const { metric, range, forceRefresh = false, signal } = options
-  const cacheKey = `${CACHE_PREFIX}multi-history:${metric}:${range}`
+  const { metric, range, regions, forceRefresh = false, signal } = options
+  const cacheKey = `${CACHE_PREFIX}multi-history:${getRegionsSignature(regions)}:${metric}:${range}`
 
   if (!forceRefresh) {
     const cached = getCachedValue<MultiRegionHistorySeries>(cacheKey)
@@ -86,6 +103,7 @@ export async function getMultiRegionHistory(options: {
   const fresh = await fetchOpenMeteoMultiRegionHistory({
     metric,
     range,
+    regions,
     signal,
   })
   setCachedValue(cacheKey, fresh, CACHE_TTL_MS)
