@@ -1,0 +1,22 @@
+# EnviroGuard — Local Supabase configuration
+# Used only if you install and run the Supabase CLI locally.
+# Applying migrations via the Supabase Dashboard SQL Editor works without this CLI.
+
+project_id = "enviroguard"
+
+[api]
+enabled = true
+port = 54321
+schemas = ["public", "storage"]
+extra_search_path = ["public", "extensions"]
+max_rows = 1000
+
+[db]
+port = 54322
+major_version = 15
+
+[auth]
+enabled = true
+site_url = "http://localhost:5173"
+additional_redirect_urls = ["http://localhost:5173/reset-password"]
+enable_signup = true

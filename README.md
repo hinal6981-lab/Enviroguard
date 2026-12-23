@@ -1,171 +1,90 @@
-# Fisheries-Coastal-Livelihood-Intelligence-Platform
-# 🐟 Fisheries Intelligence Platform
-## Challenge 16 – Fisheries & Coastal Livelihood Intelligence Platform
-### Economic Development Domain
+# EnviroGuard
 
-> **Powered by IBM Granite LLM · IBM Bob · IBM Cloud · React · Node.js · PostgreSQL**
+EnviroGuard is an environmental monitoring platform built to track air quality, trends, factual insights, reports, and threshold alerts across **all Indian States and Union Territories**.
 
----
+## Data Source Transparency
 
-## Overview
+All mock and simulated demo datasets have been removed from the application UI.
 
-An Agentic AI platform for Gujarat coastal fishermen answering:
+| Route | Data Source | Notes |
+| --- | --- | --- |
+| `/` Dashboard | **Open-Meteo / CAMS Model** & **Open-Meteo Weather** + **Supabase** | Live modeled estimates across 4 default regional reference points, plus verified official station count once synced. |
+| `/map` Pollution Map | **Open-Meteo Geocoding & CAMS Model** + **OpenStreetMap** + **Supabase** | Search any city/town across India (`countryCode=IN`), filter by all 28 States & 8 UTs, and view official station pins separately from circular model points. |
+| `/analytics` Analytics | **Open-Meteo / CAMS Model** | Multi-region pollutant overview (`US AQI`, `PM2.5`, `PM10`, `NO2`, `SO2`, `CO`, `O3`, `Humidity`), Recharts trend comparison (`24h` / `7d` / `30d`), bar comparison, min/mean/max variation table, factual insights, and CSV report export. |
+| `/alerts` Alerts | Derived from **Open-Meteo / CAMS Model** readings + **Supabase** | 4-severity (`Critical`/`High`/`Moderate`/`Low`) threshold alerts labeled **`Model-based alert`**, filters, search, sort, details modal, and cross-device synced read/unread/dismiss & custom thresholds when signed in (local browser fallback when signed out). |
+| `/sensors` Sensor Management | Regional reference points + Supabase official stations | Lists the 4 **model reference points** separately from verified official CPCB/OpenAQ monitoring stations; physical IoT hardware/connectivity features remain out of scope. |
+| `/settings` Settings | Protected by Supabase Auth (`ProtectedRoute`) | Authenticated profile (`public.profiles`), default analytics regions/timeframe & notification preferences (`public.user_preferences`), all protected by RLS. |
+| `/login`, `/register`, `/reset-password` | Supabase Auth | Email/password sign-in, registration, password reset, and persistent session handling. |
 
-> *"When should I go fishing, where should I fish, how much fuel should I carry, and where should I sell my catch?"*
+> **Official government stations (Phase 6):** Both **data.gov.in / CPCB** (`3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69`) and **OpenAQ API v3** require private API keys and must be proxied server-side (e.g., Supabase Edge Functions). Private keys are never placed in `VITE_` variables or browser code.
 
----
+## Tech Stack
 
-## Architecture
+**Currently installed:**
+- **Frontend:** React 19, TypeScript, Vite 8
+- **Routing:** React Router DOM
+- **Maps:** Leaflet + React-Leaflet + OpenStreetMap tiles
+- **Charts:** Recharts
+- **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`) with `@theme` design tokens
+- **Icons:** Lucide React
+- **Linting:** ESLint 10 with TypeScript & React Hooks plugins
 
-```
-User
- ↓
-Frontend (React + Vite + Tailwind · Port 5174)
- ↓
-Backend API (Express + TypeScript · Port 4001)
- ↓
-Master Orchestrator
- ↓
-┌──────────────────────────────────────────────┐
-│  Marine Weather Agent  │  Fishing Zone Agent  │
-│  Market Price Agent    │  Fuel Optimization   │
-│  Safety Alert Agent    │                      │
-└──────────────────────────────────────────────┘
- ↓
-IBM Granite LLM (ibm/granite-13b-instruct-v2)
- ↓
-Final Recommendation
- ↓
-PostgreSQL (Prisma ORM)
-```
+## Project Structure
 
----
-
-## Quick Start
-
-### Prerequisites
-- Node.js 18+
-- PostgreSQL 14+
-
-### Database Setup
-```sql
-CREATE USER fisheries WITH PASSWORD 'fisheries_pass';
-CREATE DATABASE fisheries OWNER fisheries;
-```
-
-### Install & Run
-```bash
-# Windows
-setup.bat
-
-# Or manually:
-cd backend && npm install
-npx prisma generate
-npx prisma db push
-npx tsx prisma/seed.ts
-
-cd ../frontend && npm install
+```text
+Enviroguard/
+├── public/                    # Static public assets (favicon.svg)
+├── src/
+│   ├── app/
+│   │   ├── layouts/           # AppShell, Sidebar, Topbar, navigation config
+│   │   └── router.tsx         # React Router configuration
+│   ├── components/
+│   │   └── ui/                # Reusable UI primitives
+│   ├── features/
+│   │   ├── alerts/            # Threshold alerts derived from retrieved data
+│   │   ├── analytics/         # Filters, overview, Recharts comparison, insights, CSV export
+│   │   │   ├── components/
+│   │   │   └── utils/
+│   │   ├── dashboard/         # Overview metrics, chart, regions & alerts
+│   │   ├── errors/            # 404 Not Found page
+│   │   ├── map/               # Interactive Leaflet + OpenStreetMap map
+│   │   ├── sensors/           # Honest empty state awaiting Phase 6 stations
+│   │   └── settings/          # Read-only active config & thresholds
+│   ├── hooks/                 # useAirQualitySnapshot, useAirQualityHistory, useMultiRegionHistory
+│   ├── services/
+│   │   └── airQuality/        # Provider layer, alertRules, cache, US EPA scale
+│   │       └── providers/     # openMeteoProvider (active), cpcbProvider & openAqProvider (Phase 6 stubs)
+│   ├── lib/                   # Shared utilities (cn, statusStyles)
+│   ├── types/                 # Shared TypeScript interfaces
+│   ├── App.tsx                # Renders RouterProvider
+│   ├── index.css              # Tailwind v4 + Leaflet CSS + @theme tokens
+│   └── main.tsx               # App entry point
+├── .env.example               # Placeholder env vars (server-only notes for API keys)
+├── index.html                 # HTML entry with EnviroGuard branding
+├── tsconfig.app.json          # Strict TypeScript config with @/* alias
+└── vite.config.ts             # Vite config with React, Tailwind v4, and @/* alias
 ```
 
-### Start
-```bash
-# Terminal 1
-start-backend.bat    # http://localhost:4001
+## Getting Started (Windows PowerShell)
 
-# Terminal 2
-start-frontend.bat   # http://localhost:5174
+```powershell
+npm.cmd install
+npm.cmd run dev
+npm.cmd run lint
+npm.cmd run build
+npm.cmd run preview
 ```
 
----
+## Development Status
 
-## Demo Accounts
-
-| Role | Email | Password |
-|------|-------|----------|
-| Fisherman (Veraval) | raju@fisheries.demo | fisher123 |
-| Fisherman (Diu) | bharat@fisheries.demo | fisher123 |
-| Administrator | admin@fisheries.demo | admin123 |
-
----
-
-## AI Agents
-
-| Agent | Purpose | Data Source |
-|-------|---------|-------------|
-| **Marine Weather Agent** | Wind, waves, visibility, storm warnings | DEMO (IMD/INCOIS-ready) |
-| **Fishing Zone Prediction Agent** | Catch history, sea temp, season patterns | DEMO/HISTORICAL/PREDICTED |
-| **Market Price Agent** | Fish prices, demand, best market | DEMO (APMC-ready) |
-| **Fuel Optimization Agent** | Distance, speed, duration calculation | CALCULATED |
-| **Safety Alert Agent** | Danger monitoring, OVERRIDE capability | DEMO |
-| **IBM Granite** | NL reasoning over all agent outputs | IBM watsonx |
-
-### Safety Override Rule
-> Safety Agent always overrides economic recommendations.  
-> RED / Storm conditions → `TRIP BLOCKED — SAFETY RISK`
-
----
-
-## Demo Scenarios
-
-### Scenario 1 — Safety Override
-Zone D has very high profit potential, but a storm warning is active.  
-→ **Result: TRIP BLOCKED — SAFETY RISK**
-
-### Scenario 2 — Profit Optimization
-Zone A has higher gross revenue. Zone B has lower fuel cost.  
-→ **Result: Zone B selected (better NET income)**
-
----
-
-## UI Pages
-
-1. **Dashboard** — Real-time AI summary, safety status, key metrics
-2. **AI Fishing Assistant** — Chat with IBM Granite (NL queries)
-3. **Marine Weather** — Zone-by-zone weather analysis
-4. **Fishing Zones Map** — Interactive Leaflet map (Gujarat coast)
-5. **Trip Planner** — Full AI-powered trip planning form
-6. **Market Intelligence** — Prices, demand, trends by market
-7. **Fuel Optimizer** — Fuel calculator with breakdown
-8. **Safety & Alerts** — Live safety status + demo scenarios
-9. **Trip History** — Past trips, revenue, catch stats
-10. **Agent Monitoring** — Orchestrator pipeline view + AI query log
-
----
-
-## IBM Granite Integration
-
-Set environment variables to enable real IBM Granite:
-```bash
-IBM_WATSONX_API_KEY=your_api_key
-IBM_WATSONX_PROJECT_ID=your_project_id
-IBM_WATSONX_URL=https://us-south.ml.cloud.ibm.com
-IBM_GRANITE_MODEL_ID=ibm/granite-13b-instruct-v2
-```
-
-Without API key → automatic fallback to **RULE_BASED_DEMO** mode.
-
----
-
-## Data Disclaimer
-
-> ⚠️ **ALL DATA IS DEMO/SIMULATED**  
-> Weather data is NOT from IMD or INCOIS.  
-> Fish prices are NOT from APMC or mandi systems.  
-> Zone predictions are NOT from satellite or ocean sensors.  
-> The system is architected to connect real APIs in production.
-
----
-
-## Technology Stack
-
-- **Frontend**: React 18, TypeScript, Vite, Tailwind CSS, React Leaflet, Recharts, Zustand
-- **Backend**: Node.js, Express, TypeScript, Prisma ORM
-- **Database**: PostgreSQL
-- **AI**: IBM Granite LLM via IBM watsonx.ai
-- **Map**: OpenStreetMap + Leaflet
-- **Platform**: IBM Bob, IBM Cloud-ready
-
----
-
-*Built for Challenge 16 – Economic Development | Gujarat Fisheries Intelligence*
-
+- [x] **Phase 1:** Foundation, folder structure, Tailwind CSS v4 design tokens, responsive mobile drawer
+- [x] **Phase 2:** Multi-page navigation & routing (`react-router-dom`)
+- [x] **Phase 3:** Live Open-Meteo / CAMS integration, interactive Leaflet map, Recharts trends, all mock/demo data removed, threshold-based `Model-based alert` engine
+- [x] **Phase 4:** Advanced Analytics (multi-region trend comparison, location bar comparison, hourly variation summary, factual insights & CSV report export)
+- [x] **Phase 5:** Alerts Management (4 severities, dedup, filters, search, sort, details modal, local read/dismiss, validated custom thresholds) & Sensor Management (regional reference points + Phase 6 integration status)
+- [x] **Phase 6:** Supabase Backend & Official Station Integration
+  - [x] **6A:** Supabase client, migrations `0001`–`0004`, RLS & least-privilege grants
+  - [x] **6B:** Authentication (`/login`, `/register`, `/reset-password`, `AuthProvider`, `ProtectedRoute`, RLS profile updates)
+  - [x] **6C:** Edge Function proxies for CPCB / OpenAQ v3 & official station markers/layer (ready to deploy with server secrets)
+  - [x] **6D:** Cross-device persistence for alerts, thresholds & user preferences
+- [ ] **Phase 7:** Authentication, testing (Vitest) & deployment
