@@ -1,0 +1,100 @@
+@import "tailwindcss";
+@import "leaflet/dist/leaflet.css";
+
+@theme {
+  /* Typography */
+  --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+
+  /* Neutrals & Surfaces */
+  --color-canvas: #f7f8f5;
+  --color-surface: #ffffff;
+  --color-surface-muted: #f3f6f2;
+  --color-border-subtle: #e9ede7;
+  --color-border-muted: #edf0ec;
+  --color-border-input: #e5eae3;
+
+  /* Text */
+  --color-ink-strong: #233b30;
+  --color-ink: #304237;
+  --color-ink-secondary: #58665b;
+  --color-ink-muted: #69766d;
+  --color-ink-subtle: #7f8b81;
+
+  /* Brand — Forest & Sage Greens */
+  --color-forest-700: #274a3c;
+  --color-forest-600: #315c4a;
+  --color-sage-600: #4d8060;
+  --color-sage-500: #5b8b6b;
+  --color-sage-400: #62816a;
+  --color-sage-100: #e4eee5;
+  --color-sage-50: #edf4ee;
+
+  /* Semantic Status — Good */
+  --color-status-good-text: #3d6e4c;
+  --color-status-good-bg: #eaf3eb;
+  --color-status-good-dot: #5d956c;
+
+  /* Semantic Status — Moderate / Warning */
+  --color-status-moderate-text: #94641f;
+  --color-status-moderate-bg: #fff4e3;
+  --color-status-moderate-dot: #d6a04c;
+
+  /* Semantic Status — Elevated / Danger */
+  --color-status-danger-text: #a54638;
+  --color-status-danger-bg: #fbece8;
+  --color-status-danger-dot: #cf6a56;
+
+  /* Semantic Status — Info */
+  --color-status-info-text: #3a6f8c;
+  --color-status-info-bg: #eaf3f8;
+  --color-status-info-dot: #4e85a2;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+  }
+
+  body {
+    min-width: 320px;
+    min-height: 100vh;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
+    font-synthesis: none;
+    text-rendering: optimizeLegibility;
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  button,
+  a {
+    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-forest-600;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  #root {
+    min-height: 100vh;
+    width: 100%;
+  }
+}
+
+/* Keep Leaflet map controls beneath mobile navigation drawer (z-50) */
+.leaflet-container {
+  font-family: var(--font-sans);
+  z-index: 0;
+}
+
+.leaflet-pane,
+.leaflet-top,
+.leaflet-bottom {
+  z-index: 10;
+}
+
+.leaflet-popup-content-wrapper {
+  border-radius: 12px;
+  box-shadow: 0 10px 25px -5px rgb(35 59 48 / 0.14);
+}
