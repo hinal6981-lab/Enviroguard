@@ -1,10 +1,16 @@
 # EnviroGuard
 
-EnviroGuard is an environmental monitoring platform built to track air quality, trends, factual insights, reports, and threshold alerts across **all Indian States and Union Territories**.
+EnviroGuard is an environmental monitoring and air-quality intelligence platform built to track air quality, pollution trends, interactive maps, environmental analytics, reports, and threshold-based alerts across **all Indian States and Union Territories**. 
+
+## Key Features
+- **Environmental Dashboard:** Displays modeled regional air-quality summaries (US AQI, PM2.5, and humidity), verified official station counts when synced, historical pollutant trends, and active model-based alerts.
+- **Interactive Pollution Map:** Provides an India-wide map with city search, State/Union Territory filtering, AQI category filtering, and distinct markers separating regional model reference points from verified official monitoring stations.
+- **Analytics & CSV Export:** Compares pollutant levels and historical trends (`24h`, `7d`, `30d`) across locations, summarizes hourly min/mean/max variations, generates factual data summaries, and exports reports to CSV.
+- **Threshold Alerts:** Generates deduplicated, model-based alerts across four severity levels (`Critical`, `High`, `Moderate`, `Low`) with search, filtering, sorting, and customizable alert thresholds.
+- **Monitoring Stations View:** Lists verified official monitoring stations persisted in Supabase alongside regional model reference points, with State/UT filtering and manual sync triggers for configured Edge Functions.
+- **Authentication & Preferences:** Supports email/password sign-in, registration, and password reset via Supabase Auth, enabling signed-in users to sync profile details, workspace preferences, alert read/dismissed states, and custom thresholds across devices (with a local browser fallback when signed out).
 
 ## Data Source Transparency
-
-All mock and simulated demo datasets have been removed from the application UI.
 
 | Route | Data Source | Notes |
 | --- | --- | --- |
@@ -16,11 +22,8 @@ All mock and simulated demo datasets have been removed from the application UI.
 | `/settings` Settings | Protected by Supabase Auth (`ProtectedRoute`) | Authenticated profile (`public.profiles`), default analytics regions/timeframe & notification preferences (`public.user_preferences`), all protected by RLS. |
 | `/login`, `/register`, `/reset-password` | Supabase Auth | Email/password sign-in, registration, password reset, and persistent session handling. |
 
-> **Official government stations (Phase 6):** Both **data.gov.in / CPCB** (`3b01bcb8-0b14-4abf-b6f2-c1bfd384ba69`) and **OpenAQ API v3** require private API keys and must be proxied server-side (e.g., Supabase Edge Functions). Private keys are never placed in `VITE_` variables or browser code.
-
 ## Tech Stack
 
-**Currently installed:**
 - **Frontend:** React 19, TypeScript, Vite 8
 - **Routing:** React Router DOM
 - **Maps:** Leaflet + React-Leaflet + OpenStreetMap tiles
@@ -28,6 +31,8 @@ All mock and simulated demo datasets have been removed from the application UI.
 - **Styling:** Tailwind CSS v4 (`@tailwindcss/vite`) with `@theme` design tokens
 - **Icons:** Lucide React
 - **Linting:** ESLint 10 with TypeScript & React Hooks plugins
+- **Backend, Database & Auth:** Supabase (PostgreSQL, Row Level Security, Supabase Auth, Deno Edge Functions)
+- **Data Integrations:** Open-Meteo APIs (Air Quality, Weather, Geocoding), CPCB / data.gov.in API, OpenAQ API v3
 
 ## Project Structure
 
@@ -64,27 +69,3 @@ Enviroguard/
 ├── tsconfig.app.json          # Strict TypeScript config with @/* alias
 └── vite.config.ts             # Vite config with React, Tailwind v4, and @/* alias
 ```
-
-## Getting Started (Windows PowerShell)
-
-```powershell
-npm.cmd install
-npm.cmd run dev
-npm.cmd run lint
-npm.cmd run build
-npm.cmd run preview
-```
-
-## Development Status
-
-- [x] **Phase 1:** Foundation, folder structure, Tailwind CSS v4 design tokens, responsive mobile drawer
-- [x] **Phase 2:** Multi-page navigation & routing (`react-router-dom`)
-- [x] **Phase 3:** Live Open-Meteo / CAMS integration, interactive Leaflet map, Recharts trends, all mock/demo data removed, threshold-based `Model-based alert` engine
-- [x] **Phase 4:** Advanced Analytics (multi-region trend comparison, location bar comparison, hourly variation summary, factual insights & CSV report export)
-- [x] **Phase 5:** Alerts Management (4 severities, dedup, filters, search, sort, details modal, local read/dismiss, validated custom thresholds) & Sensor Management (regional reference points + Phase 6 integration status)
-- [x] **Phase 6:** Supabase Backend & Official Station Integration
-  - [x] **6A:** Supabase client, migrations `0001`–`0004`, RLS & least-privilege grants
-  - [x] **6B:** Authentication (`/login`, `/register`, `/reset-password`, `AuthProvider`, `ProtectedRoute`, RLS profile updates)
-  - [x] **6C:** Edge Function proxies for CPCB / OpenAQ v3 & official station markers/layer (ready to deploy with server secrets)
-  - [x] **6D:** Cross-device persistence for alerts, thresholds & user preferences
-- [ ] **Phase 7:** Authentication, testing (Vitest) & deployment
