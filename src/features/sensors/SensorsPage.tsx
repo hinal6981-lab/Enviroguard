@@ -1,15 +1,5 @@
 import { useState } from 'react'
-import {
-  Activity,
-  BatteryCharging,
-  ClipboardList,
-  Database,
-  MapPin,
-  Radio,
-  RefreshCw,
-  Settings2,
-  Wifi,
-} from 'lucide-react'
+import { MapPin, Radio, RefreshCw } from 'lucide-react'
 import { Badge } from '@/components/ui/Badge'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Panel } from '@/components/ui/Panel'
@@ -20,45 +10,6 @@ import {
   type OfficialStationProvider,
 } from '@/services/airQuality/officialStationsService'
 import { INDIA_STATES_AND_UTS } from '@/services/geocoding/indiaRegions'
-
-const UNAVAILABLE_HARDWARE_CAPABILITIES = [
-  {
-    id: 'registration',
-    title: 'EnviroGuard Sensor Registration',
-    description: 'Private IoT device onboarding (out of scope)',
-    icon: ClipboardList,
-  },
-  {
-    id: 'health',
-    title: 'Battery & Hardware Health',
-    description: 'Not reported by public government feeds',
-    icon: BatteryCharging,
-  },
-  {
-    id: 'connectivity',
-    title: 'Live Device Heartbeats',
-    description: 'Hardware telemetry unavailable for external stations',
-    icon: Wifi,
-  },
-  {
-    id: 'maintenance',
-    title: 'Maintenance & Calibration Logs',
-    description: 'Managed externally by CPCB / GPCB operators',
-    icon: Database,
-  },
-  {
-    id: 'config',
-    title: 'Sensor Control & Activation',
-    description: 'Government stations are read-only sources',
-    icon: Settings2,
-  },
-  {
-    id: 'readings',
-    title: 'Direct Hardware Streams',
-    description: 'No EnviroGuard-owned physical sensors connected',
-    icon: Activity,
-  },
-]
 
 export function SensorsPage() {
   const [selectedState, setSelectedState] = useState<string>('all')
@@ -286,36 +237,6 @@ export function SensorsPage() {
             </div>
           </>
         )}
-      </Panel>
-
-      <Panel
-        title="Unavailable Hardware Telemetry"
-        subtitle="External government feeds do not expose private IoT device diagnostics"
-      >
-        <div className="mt-4 grid grid-cols-1 gap-3 sm:grid-cols-2 xl:grid-cols-3">
-          {UNAVAILABLE_HARDWARE_CAPABILITIES.map((item) => {
-            const Icon = item.icon
-            return (
-              <div
-                key={item.id}
-                className="flex items-start gap-3 rounded-xl border border-dashed border-border-input bg-surface-muted/70 p-4"
-              >
-                <div
-                  aria-hidden="true"
-                  className="grid h-8 w-8 shrink-0 place-items-center rounded-lg bg-surface text-ink-subtle"
-                >
-                  <Icon size={16} />
-                </div>
-                <div>
-                  <p className="text-xs font-semibold text-ink">{item.title}</p>
-                  <p className="mt-0.5 text-[11px] leading-relaxed text-ink-subtle">
-                    {item.description}
-                  </p>
-                </div>
-              </div>
-            )
-          })}
-        </div>
       </Panel>
     </div>
   )

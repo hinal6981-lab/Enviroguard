@@ -7,7 +7,6 @@ import {
   RefreshCw,
   Wind,
 } from 'lucide-react'
-import { Badge } from '@/components/ui/Badge'
 import { AirQualityTrendPanel } from '@/features/dashboard/components/AirQualityTrendPanel'
 import { MetricCard } from '@/features/dashboard/components/MetricCard'
 import { MonitoredLocationsPanel } from '@/features/dashboard/components/MonitoredLocationsPanel'
@@ -18,11 +17,7 @@ import { useOfficialStations } from '@/hooks/useOfficialStations'
 import { useTrackedLocations } from '@/hooks/useTrackedLocations'
 import { cn } from '@/lib/cn'
 import { generateAlertsFromSnapshot } from '@/services/airQuality/alertRules'
-import {
-  classifyUsAqi,
-  formatFreshnessLabel,
-  formatTimestamp,
-} from '@/services/airQuality/aqiScale'
+import { classifyUsAqi } from '@/services/airQuality/aqiScale'
 import type { MetricItem } from '@/types/enviroguard'
 
 export function DashboardPage() {
@@ -151,17 +146,6 @@ export function DashboardPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {data && (
-            <span className="text-xs text-ink-subtle tabular-nums">
-              Updated {formatTimestamp(data.latestMeasurementAt)}
-            </span>
-          )}
-          {data && (
-            <Badge tone={data.freshness === 'live' ? 'good' : 'moderate'}>
-              {formatFreshnessLabel(data.freshness)}
-              {data.fromCache ? ' · Cached' : ''}
-            </Badge>
-          )}
           <button
             type="button"
             onClick={refresh}

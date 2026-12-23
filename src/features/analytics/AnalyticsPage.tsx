@@ -4,7 +4,6 @@ import { PageHeader } from '@/components/ui/PageHeader'
 import { AnalyticsFiltersBar } from '@/features/analytics/components/AnalyticsFiltersBar'
 import { EnvironmentalInsightsPanel } from '@/features/analytics/components/EnvironmentalInsightsPanel'
 import { LocationComparisonChart } from '@/features/analytics/components/LocationComparisonChart'
-import { Phase6IntegrationNotice } from '@/features/analytics/components/Phase6IntegrationNotice'
 import { PollutantOverviewGrid } from '@/features/analytics/components/PollutantOverviewGrid'
 import { PollutantVariationPanel } from '@/features/analytics/components/PollutantVariationPanel'
 import { ReportExportPanel } from '@/features/analytics/components/ReportExportPanel'
@@ -185,9 +184,9 @@ export function AnalyticsPage() {
   return (
     <div className="space-y-5 lg:space-y-6">
       <PageHeader
-        eyebrow="Pollutant Intelligence & Reports"
+        eyebrow="Pollutant Intelligence and Reports"
         title="Analytics"
-        description="Compare modeled air-quality metrics, examine historical trends, inspect factual insights, and export CSV reports."
+        description="Compare modeled air quality metrics, examine historical trends, inspect factual insights and export CSV reports."
       />
 
       {snapshotState.error && (
@@ -265,8 +264,6 @@ export function AnalyticsPage() {
         regions={trackedLocations}
         selectedRegionIds={selectedRegionIds}
       />
-
-      <Phase6IntegrationNotice />
     </div>
   )
 }
