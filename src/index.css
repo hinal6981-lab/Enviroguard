@@ -54,6 +54,9 @@
   html {
     scroll-behavior: smooth;
     font-family: var(--font-sans);
+    color-scheme: light only;
+    background-color: var(--color-canvas);
+    color: var(--color-ink);
   }
 
   body {
@@ -79,6 +82,7 @@
   #root {
     min-height: 100vh;
     width: 100%;
+    background-color: var(--color-canvas);
   }
 }
 
