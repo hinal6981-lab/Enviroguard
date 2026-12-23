@@ -116,10 +116,10 @@ export function PollutantOverviewGrid({
     <section aria-label="Environmental overview metrics">
       <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
         <h2 className="text-sm font-semibold text-ink">
-          Environmental Overview (Selected Regions Mean)
+          Environmental Overview (Selected Locations Mean)
         </h2>
         <span className="text-xs text-ink-subtle">
-          Modeled estimates across {locations.length} active reference point
+          Modeled estimates across {locations.length} selected location
           {locations.length === 1 ? '' : 's'}
         </span>
       </div>

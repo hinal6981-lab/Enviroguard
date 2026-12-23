@@ -1,4 +1,4 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import {
   Activity,
   AlertCircle,
@@ -7,27 +7,70 @@ import {
   RefreshCw,
   Wind,
 } from 'lucide-react'
-import { Badge } from '@/components/ui/Badge'
 import { AirQualityTrendPanel } from '@/features/dashboard/components/AirQualityTrendPanel'
 import { MetricCard } from '@/features/dashboard/components/MetricCard'
 import { MonitoredLocationsPanel } from '@/features/dashboard/components/MonitoredLocationsPanel'
 import { RecentAlertsPanel } from '@/features/dashboard/components/RecentAlertsPanel'
 import { useAlertPreferences } from '@/features/alerts/hooks/useAlertPreferences'
+import { useAuth } from '@/features/auth/useAuth'
 import { useAirQualitySnapshot } from '@/hooks/useAirQuality'
 import { useOfficialStations } from '@/hooks/useOfficialStations'
 import { useTrackedLocations } from '@/hooks/useTrackedLocations'
 import { cn } from '@/lib/cn'
 import { generateAlertsFromSnapshot } from '@/services/airQuality/alertRules'
+import { classifyUsAqi } from '@/services/airQuality/aqiScale'
 import {
-  classifyUsAqi,
-  formatFreshnessLabel,
-  formatTimestamp,
-} from '@/services/airQuality/aqiScale'
+  DEFAULT_USER_PREFERENCES,
+  fetchUserPreferences,
+  type UserPreferences,
+} from '@/services/supabase/preferencesRepository'
 import type { MetricItem } from '@/types/enviroguard'
 
 export function DashboardPage() {
+  const { user, isConfigured } = useAuth()
+  const [savedPrefs, setSavedPrefs] = useState<{
+    userId: string
+    prefs: UserPreferences
+  } | null>(null)
+
+  useEffect(() => {
+    const targetUserId = user && isConfigured ? user.id : null
+    let active = true
+
+    if (!targetUserId) {
+      void Promise.resolve().then(() => {
+        if (!active) return
+        setSavedPrefs(null)
+      })
+      return () => {
+        active = false
+      }
+    }
+
+    fetchUserPreferences(targetUserId)
+      .then((prefs) => {
+        if (!active) return
+        setSavedPrefs({ userId: targetUserId, prefs })
+      })
+      .catch(() => {
+        // Fallback silently to defaults if preferences fail to load
+      })
+
+    return () => {
+      active = false
+    }
+  }, [isConfigured, user])
+
+  const activePrefs =
+    user?.id && savedPrefs?.userId === user.id
+      ? savedPrefs.prefs
+      : DEFAULT_USER_PREFERENCES
+
   const {
     locations: trackedLocations,
+    isSyncedWithAccount,
+    isLoadingSync,
+    syncError,
     addLocation,
     removeLocation,
   } = useTrackedLocations()
@@ -139,10 +182,7 @@ export function DashboardPage() {
     <div id="dashboard" className="space-y-5 lg:space-y-6">
       <section className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-[11px] font-bold tracking-[0.12em] text-sage-400 uppercase">
-            Environmental Overview
-          </p>
-          <h1 className="mt-1.5 text-2xl font-bold tracking-tight text-ink-strong sm:text-[26px]">
+          <h1 className="text-2xl font-bold tracking-tight text-ink-strong sm:text-[26px]">
             Regional Air Quality
           </h1>
           <p className="mt-1 text-sm text-ink-subtle">
@@ -151,17 +191,6 @@ export function DashboardPage() {
         </div>
 
         <div className="flex flex-wrap items-center gap-2">
-          {data && (
-            <span className="text-xs text-ink-subtle tabular-nums">
-              Updated {formatTimestamp(data.latestMeasurementAt)}
-            </span>
-          )}
-          {data && (
-            <Badge tone={data.freshness === 'live' ? 'good' : 'moderate'}>
-              {formatFreshnessLabel(data.freshness)}
-              {data.fromCache ? ' · Cached' : ''}
-            </Badge>
-          )}
           <button
             type="button"
             onClick={refresh}
@@ -207,20 +236,29 @@ export function DashboardPage() {
       </section>
 
       <section className="grid grid-cols-1 gap-4 xl:grid-cols-[minmax(0,1.55fr)_minmax(320px,1fr)]">
-        <AirQualityTrendPanel regions={trackedLocations} />
+        <AirQualityTrendPanel
+          regions={trackedLocations}
+          defaultRange={activePrefs.defaultHistoryRange}
+          defaultMetric={activePrefs.defaultTrendMetric}
+        />
         <MonitoredLocationsPanel
           locations={data?.locations ?? []}
           isLoading={isLoading}
+          isSyncedWithAccount={isSyncedWithAccount}
+          isLoadingSync={isLoadingSync}
+          syncError={syncError}
           onAddLocation={addLocation}
           onRemoveLocation={removeLocation}
         />
       </section>
 
-      <RecentAlertsPanel
-        alerts={generatedAlerts}
-        isLoading={isLoading}
-        hasData={data !== null}
-      />
+      {activePrefs.showRecentAlerts && (
+        <RecentAlertsPanel
+          alerts={generatedAlerts}
+          isLoading={isLoading}
+          hasData={data !== null}
+        />
+      )}
     </div>
   )
 }

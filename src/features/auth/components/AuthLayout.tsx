@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { ArrowLeft } from 'lucide-react'
 import { Link } from 'react-router-dom'
 
@@ -15,29 +15,46 @@ export function AuthLayout({
   children,
   footer,
 }: AuthLayoutProps) {
+  const [bgFailed, setBgFailed] = useState(false)
+
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-canvas px-4 py-10 sm:px-6">
-      <div className="w-full max-w-md">
+    <div className="relative flex min-h-screen flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-sage-50 via-canvas to-sage-100 px-4 py-10 sm:px-6">
+      {!bgFailed && (
+        <img
+          src="/assets/auth-bg.jpg"
+          alt=""
+          aria-hidden="true"
+          decoding="async"
+          fetchPriority="low"
+          onError={() => setBgFailed(true)}
+          className="pointer-events-none fixed inset-0 h-full w-full object-cover object-center"
+        />
+      )}
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none fixed inset-0 bg-gradient-to-b from-canvas/80 via-canvas/70 to-forest-700/20 backdrop-blur-[2px]"
+      />
+
+      <div className="relative z-10 w-full max-w-md">
         <div className="mb-6 flex flex-col items-center text-center">
-          <Link to="/" className="inline-flex items-center gap-3 rounded-xl">
+          <Link
+            to="/"
+            className="inline-flex items-center gap-3 rounded-xl bg-surface/85 px-4 py-2 shadow-xs backdrop-blur-sm"
+          >
             <img
               src="/assets/enviroguard-logo.png"
               alt=""
               aria-hidden="true"
-              className="h-11 w-11 shrink-0 object-contain"
+              className="h-10 w-10 shrink-0 object-contain"
             />
-            <div className="text-left">
-              <p className="text-xl leading-tight font-bold tracking-tight text-ink-strong">
-                EnviroGuard
-              </p>
-              <p className="text-[10px] font-semibold tracking-[0.1em] text-ink-subtle uppercase">
-                Environmental Intel
-              </p>
-            </div>
+            <span className="text-xl leading-tight font-bold tracking-tight text-forest-600">
+              EnviroGuard
+            </span>
           </Link>
         </div>
 
-        <section className="rounded-2xl border border-border-subtle bg-surface p-6 shadow-xs sm:p-8">
+        <section className="rounded-2xl border border-border-subtle bg-surface/95 p-6 shadow-lg backdrop-blur-sm sm:p-8">
           <h1 className="text-xl font-bold tracking-tight text-ink-strong">
             {title}
           </h1>
@@ -55,7 +72,7 @@ export function AuthLayout({
         <div className="mt-5 text-center">
           <Link
             to="/"
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-sage-600 transition-colors hover:text-forest-600"
+            className="inline-flex items-center gap-1.5 rounded-full bg-surface/85 px-3.5 py-1.5 text-xs font-semibold text-forest-600 shadow-xs backdrop-blur-sm transition-colors hover:bg-surface hover:text-forest-700"
           >
             <ArrowLeft size={14} aria-hidden="true" />
             Back to public dashboard

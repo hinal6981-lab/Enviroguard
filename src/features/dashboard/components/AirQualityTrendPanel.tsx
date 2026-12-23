@@ -65,12 +65,19 @@ function TrendTooltip({
 
 export function AirQualityTrendPanel({
   regions,
+  defaultRange = '7d',
+  defaultMetric = 'pm2_5',
 }: {
   regions: MonitoredRegionConfig[]
+  defaultRange?: HistoryRange
+  defaultMetric?: TrendMetricKey
 }) {
-  const [range, setRange] = useState<HistoryRange>('7d')
-  const [metric, setMetric] = useState<TrendMetricKey>('pm2_5')
+  const [rangeOverride, setRange] = useState<HistoryRange | null>(null)
+  const [metricOverride, setMetric] = useState<TrendMetricKey | null>(null)
   const [locationId, setLocationId] = useState<string>('all')
+
+  const range = rangeOverride ?? defaultRange
+  const metric = metricOverride ?? defaultMetric
 
   const effectiveLocationId =
     locationId === 'all' || regions.some((r) => r.id === locationId)

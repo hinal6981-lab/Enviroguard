@@ -9,6 +9,9 @@ import type { LocationReading } from '@/types/airQuality'
 interface MonitoredLocationsPanelProps {
   locations: LocationReading[]
   isLoading: boolean
+  isSyncedWithAccount?: boolean
+  isLoadingSync?: boolean
+  syncError?: string | null
   onAddLocation: (place: IndiaPlaceResult) => void
   onRemoveLocation: (id: string) => void
 }
@@ -16,13 +19,20 @@ interface MonitoredLocationsPanelProps {
 export function MonitoredLocationsPanel({
   locations,
   isLoading,
+  isSyncedWithAccount = false,
+  isLoadingSync = false,
+  syncError = null,
   onAddLocation,
   onRemoveLocation,
 }: MonitoredLocationsPanelProps) {
   return (
     <Panel
       title="Tracked Locations"
-      subtitle="Modeled US AQI estimates — add any Indian city or town"
+      subtitle={
+        isSyncedWithAccount
+          ? 'Saved to your EnviroGuard account across devices'
+          : 'Modeled US AQI estimates — add any Indian city or town'
+      }
       action={
         <Link
           to="/map"
@@ -32,12 +42,30 @@ export function MonitoredLocationsPanel({
         </Link>
       }
     >
-      <div className="mt-3">
+      <div className="mt-3 space-y-2">
         <IndianCitySearchInput
           placeholder="Add any Indian city..."
           ariaLabel="Add any Indian city to dashboard"
           onSelectPlace={onAddLocation}
         />
+
+        {!isSyncedWithAccount && (
+          <p className="text-[11px] text-ink-subtle">
+            <Link
+              to="/login"
+              className="font-semibold text-forest-600 hover:underline"
+            >
+              Sign in
+            </Link>{' '}
+            to save your tracked locations to your account across devices.
+          </p>
+        )}
+
+        {syncError && (
+          <p role="alert" className="text-[11px] font-medium text-status-danger-text">
+            {syncError}
+          </p>
+        )}
       </div>
 
       {isLoading && locations.length === 0 ? (
@@ -94,9 +122,10 @@ export function MonitoredLocationsPanel({
                 {locations.length > 1 && (
                   <button
                     type="button"
+                    disabled={isLoadingSync}
                     onClick={() => onRemoveLocation(location.id)}
                     aria-label={`Remove ${location.shortName}`}
-                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-ink-subtle transition-colors hover:bg-surface-muted hover:text-ink"
+                    className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-ink-subtle transition-colors hover:bg-surface-muted hover:text-ink disabled:cursor-not-allowed disabled:opacity-45"
                   >
                     <X size={14} aria-hidden="true" />
                   </button>

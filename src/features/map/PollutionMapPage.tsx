@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react'
 import {
   AlertCircle,
+  Bookmark,
   Compass,
   Factory,
   Loader2,
@@ -11,6 +12,7 @@ import {
   Wind,
   X,
 } from 'lucide-react'
+import { Link } from 'react-router-dom'
 import { Badge } from '@/components/ui/Badge'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Panel } from '@/components/ui/Panel'
@@ -18,6 +20,7 @@ import { StatCard } from '@/components/ui/StatCard'
 import { IndiaAirQualityMap } from '@/features/map/components/IndiaAirQualityMap'
 import { useAirQualitySnapshot } from '@/hooks/useAirQuality'
 import { useOfficialStations } from '@/hooks/useOfficialStations'
+import { useTrackedLocations } from '@/hooks/useTrackedLocations'
 import { cn } from '@/lib/cn'
 import { getLocationModelReading } from '@/services/airQuality/airQualityService'
 import {
@@ -64,6 +67,13 @@ export function PollutionMapPage() {
   const { data, isLoading, isRefreshing, error, refresh } =
     useAirQualitySnapshot()
   const officialState = useOfficialStations(selectedState)
+  const {
+    locations: trackedLocations,
+    isSyncedWithAccount,
+    isLoadingSync,
+    addLocation,
+    removeLocation,
+  } = useTrackedLocations()
 
   const [searchQuery, setSearchQuery] = useState('')
   const [geoResults, setGeoResults] = useState<IndiaPlaceResult[]>([])
@@ -207,7 +217,6 @@ export function PollutionMapPage() {
   return (
     <div className="space-y-5 lg:space-y-6">
       <PageHeader
-        eyebrow="India-Wide Spatial Monitoring"
         title="Pollution Map"
         description="Search any Indian city or Union Territory, inspect verified government stations where synced, and compare Open-Meteo / CAMS model estimates."
         action={
@@ -696,6 +705,48 @@ export function PollutionMapPage() {
                 <p>Source: {activeLocation.providerName}</p>
                 <p>Timestamp: {formatTimestamp(activeLocation.timestamp)}</p>
               </div>
+
+              {searchedPlace && searchedPlace.id === activeLocation.id && (
+                <div className="mt-3 border-t border-border-muted pt-3">
+                  {isSyncedWithAccount ? (
+                    (() => {
+                      const isSaved = trackedLocations.some(
+                        (loc) => loc.id === searchedPlace.id,
+                      )
+                      return (
+                        <button
+                          type="button"
+                          disabled={isLoadingSync}
+                          onClick={() =>
+                            isSaved
+                              ? removeLocation(searchedPlace.id)
+                              : addLocation(searchedPlace)
+                          }
+                          className={cn(
+                            'inline-flex w-full items-center justify-center gap-1.5 rounded-lg px-3 py-2 text-xs font-semibold transition-colors disabled:opacity-50',
+                            isSaved
+                              ? 'border border-border-input bg-surface text-ink-secondary hover:bg-surface-muted'
+                              : 'bg-forest-600 text-surface hover:bg-forest-700',
+                          )}
+                        >
+                          <Bookmark size={13} aria-hidden="true" />
+                          {isSaved
+                            ? 'Saved in Tracked Locations (Remove)'
+                            : 'Save to Tracked Locations'}
+                        </button>
+                      )
+                    })()
+                  ) : (
+                    <Link
+                      to="/login"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-lg border border-border-input bg-surface px-3 py-2 text-xs font-semibold text-forest-600 transition-colors hover:bg-sage-50"
+                    >
+                      <Bookmark size={13} aria-hidden="true" />
+                      Sign in to save this location
+                    </Link>
+                  )}
+                </div>
+              )}
             </div>
           ) : (
             <p className="mt-4 rounded-xl border border-dashed border-border-input bg-surface-muted p-4 text-xs text-ink-subtle">

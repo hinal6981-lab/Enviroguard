@@ -120,7 +120,6 @@ export function AlertsPage() {
   return (
     <div className="space-y-5 lg:space-y-6">
       <PageHeader
-        eyebrow="Alert Management"
         title="Alerts"
         description="Manage model-based threshold alerts generated from valid retrieved environmental readings."
         action={
@@ -194,6 +193,7 @@ export function AlertsPage() {
             sortBy={sortBy}
             hasDismissed={dismissedActiveCount > 0}
             dismissedCount={dismissedActiveCount}
+            isSyncing={isLoadingSync}
             onFilterChange={setFilter}
             onSearchChange={setSearchQuery}
             onSortChange={setSortBy}
@@ -260,6 +260,7 @@ export function AlertsPage() {
                 key={alert.id}
                 alert={alert}
                 isRead={readIds.includes(alert.id)}
+                isSyncing={isLoadingSync}
                 onViewDetails={handleViewDetails}
                 onToggleRead={handleToggleRead}
                 onDismiss={dismissAlert}

@@ -25,6 +25,7 @@ interface RequestState<T> {
   data: T | null
   error: string | null
   resolvedKey: string | null
+  dataSignature: string | null
 }
 
 export function useAirQualitySnapshot(
@@ -38,6 +39,7 @@ export function useAirQualitySnapshot(
     data: null,
     error: null,
     resolvedKey: null,
+    dataSignature: null,
   })
 
   useEffect(() => {
@@ -55,6 +57,7 @@ export function useAirQualitySnapshot(
           data: snapshot,
           error: null,
           resolvedKey: requestKey,
+          dataSignature: regionSig,
         })
       })
       .catch((err: unknown) => {
@@ -64,9 +67,10 @@ export function useAirQualitySnapshot(
             ? err.message
             : 'Unable to load air-quality data right now.'
         setState((prev) => ({
-          data: prev.data,
+          data: prev.dataSignature === regionSig ? prev.data : null,
           error: message,
           resolvedKey: requestKey,
+          dataSignature: prev.dataSignature === regionSig ? regionSig : null,
         }))
       })
 
@@ -80,11 +84,12 @@ export function useAirQualitySnapshot(
   }, [])
 
   const isPending = state.resolvedKey !== requestKey
+  const activeData = state.dataSignature === regionSig ? state.data : null
 
   return {
-    data: state.data,
-    isLoading: isPending && state.data === null,
-    isRefreshing: isPending && state.data !== null,
+    data: activeData,
+    isLoading: isPending && activeData === null,
+    isRefreshing: isPending && activeData !== null,
     error: state.error,
     refresh,
   }
@@ -98,12 +103,14 @@ export function useAirQualityHistory(
 ): AsyncState<HistoricalSeries> {
   const [refreshTick, setRefreshTick] = useState(0)
   const regionSig = regions ? regions.map((r) => r.id).join(',') : 'default'
-  const requestKey = `history:${regionSig}:${locationId}:${metric}:${range}:${refreshTick}`
+  const querySig = `${regionSig}:${locationId}:${metric}:${range}`
+  const requestKey = `history:${querySig}:${refreshTick}`
 
   const [state, setState] = useState<RequestState<HistoricalSeries>>({
     data: null,
     error: null,
     resolvedKey: null,
+    dataSignature: null,
   })
 
   useEffect(() => {
@@ -124,6 +131,7 @@ export function useAirQualityHistory(
           data: series,
           error: null,
           resolvedKey: requestKey,
+          dataSignature: querySig,
         })
       })
       .catch((err: unknown) => {
@@ -133,27 +141,29 @@ export function useAirQualityHistory(
             ? err.message
             : 'Unable to load historical readings right now.'
         setState((prev) => ({
-          data: prev.data,
+          data: prev.dataSignature === querySig ? prev.data : null,
           error: message,
           resolvedKey: requestKey,
+          dataSignature: prev.dataSignature === querySig ? querySig : null,
         }))
       })
 
     return () => {
       controller.abort()
     }
-  }, [locationId, metric, range, refreshTick, regionSig, regions, requestKey])
+  }, [locationId, metric, querySig, range, refreshTick, regionSig, regions, requestKey])
 
   const refresh = useCallback(() => {
     setRefreshTick((tick) => tick + 1)
   }, [])
 
   const isPending = state.resolvedKey !== requestKey
+  const activeData = state.dataSignature === querySig ? state.data : null
 
   return {
-    data: state.data,
-    isLoading: isPending && state.data === null,
-    isRefreshing: isPending && state.data !== null,
+    data: activeData,
+    isLoading: isPending && activeData === null,
+    isRefreshing: isPending && activeData !== null,
     error: state.error,
     refresh,
   }
@@ -166,12 +176,14 @@ export function useMultiRegionHistory(
 ): AsyncState<MultiRegionHistorySeries> {
   const [refreshTick, setRefreshTick] = useState(0)
   const regionSig = regions ? regions.map((r) => r.id).join(',') : 'default'
-  const requestKey = `multi-history:${regionSig}:${metric}:${range}:${refreshTick}`
+  const querySig = `${regionSig}:${metric}:${range}`
+  const requestKey = `multi-history:${querySig}:${refreshTick}`
 
   const [state, setState] = useState<RequestState<MultiRegionHistorySeries>>({
     data: null,
     error: null,
     resolvedKey: null,
+    dataSignature: null,
   })
 
   useEffect(() => {
@@ -191,6 +203,7 @@ export function useMultiRegionHistory(
           data: series,
           error: null,
           resolvedKey: requestKey,
+          dataSignature: querySig,
         })
       })
       .catch((err: unknown) => {
@@ -200,27 +213,29 @@ export function useMultiRegionHistory(
             ? err.message
             : 'Unable to load multi-region historical data right now.'
         setState((prev) => ({
-          data: prev.data,
+          data: prev.dataSignature === querySig ? prev.data : null,
           error: message,
           resolvedKey: requestKey,
+          dataSignature: prev.dataSignature === querySig ? querySig : null,
         }))
       })
 
     return () => {
       controller.abort()
     }
-  }, [metric, range, refreshTick, regionSig, regions, requestKey])
+  }, [metric, querySig, range, refreshTick, regionSig, regions, requestKey])
 
   const refresh = useCallback(() => {
     setRefreshTick((tick) => tick + 1)
   }, [])
 
   const isPending = state.resolvedKey !== requestKey
+  const activeData = state.dataSignature === querySig ? state.data : null
 
   return {
-    data: state.data,
-    isLoading: isPending && state.data === null,
-    isRefreshing: isPending && state.data !== null,
+    data: activeData,
+    isLoading: isPending && activeData === null,
+    isRefreshing: isPending && activeData !== null,
     error: state.error,
     refresh,
   }

@@ -76,27 +76,10 @@ function SidebarContent({
 
   return (
     <div className="flex h-full flex-col bg-surface px-4 pt-6 pb-5">
-      <div className="mb-9 flex items-center justify-between gap-2 px-1.5">
-        <NavLink
-          to="/"
-          onClick={onCloseMobile}
-          className="flex items-center gap-3 rounded-lg"
-        >
-          <img
-            src="/assets/enviroguard-logo.png"
-            alt=""
-            aria-hidden="true"
-            className="h-10 w-10 shrink-0 object-contain"
-          />
-          <div className="min-w-0">
-            <p className="text-lg leading-tight font-bold tracking-tight text-ink-strong">
-              EnviroGuard
-            </p>
-            <p className="mt-0.5 text-[10px] font-semibold tracking-[0.09em] text-ink-subtle uppercase">
-              Environmental Intel
-            </p>
-          </div>
-        </NavLink>
+      <div className="mb-3 flex items-center justify-between gap-2 px-3">
+        <p className="text-[11px] font-semibold tracking-[0.1em] text-ink-subtle uppercase">
+          Workspace
+        </p>
 
         {showCloseButton && onCloseMobile && (
           <IconButton label="Close navigation menu" onClick={onCloseMobile}>
@@ -104,10 +87,6 @@ function SidebarContent({
           </IconButton>
         )}
       </div>
-
-      <p className="mb-3 px-3 text-[11px] font-semibold tracking-[0.1em] text-ink-subtle uppercase">
-        Workspace
-      </p>
 
       <nav aria-label="Main navigation" className="flex flex-col gap-1">
         {PRIMARY_NAV_ITEMS.map((item) => (
@@ -120,9 +99,16 @@ function SidebarContent({
       </nav>
 
       <div className="mt-auto pt-6">
-        <SidebarNavLink item={SETTINGS_NAV_ITEM} onNavigate={onCloseMobile} />
+        {user && (
+          <SidebarNavLink item={SETTINGS_NAV_ITEM} onNavigate={onCloseMobile} />
+        )}
 
-        <div className="mt-4 border-t border-border-muted pt-4">
+        <div
+          className={cn(
+            'border-t border-border-muted pt-4',
+            user && 'mt-4',
+          )}
+        >
           {isLoading ? (
             <div className="h-10 animate-pulse rounded-lg bg-surface-muted" />
           ) : user ? (
