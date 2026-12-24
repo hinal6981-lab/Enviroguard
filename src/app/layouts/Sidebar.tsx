@@ -76,10 +76,21 @@ function SidebarContent({
 
   return (
     <div className="flex h-full flex-col bg-surface px-4 pt-6 pb-5">
-      <div className="mb-3 flex items-center justify-between gap-2 px-3">
-        <p className="text-[11px] font-semibold tracking-[0.1em] text-ink-subtle uppercase">
-          Workspace
-        </p>
+      <div className="mb-5 flex items-center justify-between gap-2 px-1.5">
+        <NavLink
+          to="/"
+          onClick={onCloseMobile}
+          className="flex min-w-0 items-center gap-2.5 rounded-lg px-1.5 py-0.5"
+        >
+          <img
+            src="/assets/enviroguard-logo.png"
+            alt="EnviroGuard logo"
+            className="h-8 w-8 shrink-0 object-contain"
+          />
+          <span className="truncate text-base leading-none font-bold tracking-tight text-ink-strong">
+            EnviroGuard
+          </span>
+        </NavLink>
 
         {showCloseButton && onCloseMobile && (
           <IconButton label="Close navigation menu" onClick={onCloseMobile}>
