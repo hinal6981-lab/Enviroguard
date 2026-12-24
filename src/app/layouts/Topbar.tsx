@@ -1,4 +1,4 @@
-import { Bell, LogIn, Menu, Search } from 'lucide-react'
+import { Bell, LogIn, Search } from 'lucide-react'
 import { Link } from 'react-router-dom'
 import { Avatar } from '@/components/ui/Avatar'
 import { IconButton } from '@/components/ui/IconButton'
@@ -6,33 +6,17 @@ import { getUserInitials, useAuth } from '@/features/auth/useAuth'
 
 interface TopbarProps {
   currentSectionLabel: string
-  isMobileMenuOpen: boolean
-  onOpenMobileMenu: () => void
 }
 
-export function Topbar({
-  currentSectionLabel,
-  isMobileMenuOpen,
-  onOpenMobileMenu,
-}: TopbarProps) {
+export function Topbar({ currentSectionLabel }: TopbarProps) {
   const { user, profile, isLoading } = useAuth()
   const displayName =
     profile?.display_name || user?.email?.split('@')[0] || 'Account'
   const initials = getUserInitials(profile?.display_name, user?.email)
 
   return (
-    <header className="sticky top-0 z-30 flex h-16 items-center justify-between gap-3 border-b border-border-subtle bg-surface px-4 sm:px-6 lg:h-[70px] lg:px-9">
+    <div className="flex h-12 items-center justify-between gap-3 border-b border-border-subtle bg-surface/85 px-4 sm:px-6 lg:h-14 lg:px-9">
       <div className="flex min-w-0 items-center gap-2.5">
-        <IconButton
-          label="Open navigation menu"
-          aria-expanded={isMobileMenuOpen}
-          aria-controls="mobile-sidebar"
-          onClick={onOpenMobileMenu}
-          className="lg:hidden"
-        >
-          <Menu size={20} aria-hidden="true" />
-        </IconButton>
-
         <nav aria-label="Breadcrumb" className="flex items-center gap-2 text-[13px] text-ink-subtle">
           <span className="hidden sm:inline">Workspace</span>
           <span aria-hidden="true" className="hidden sm:inline">
@@ -75,6 +59,6 @@ export function Topbar({
           </Link>
         )}
       </div>
-    </header>
+    </div>
   )
 }

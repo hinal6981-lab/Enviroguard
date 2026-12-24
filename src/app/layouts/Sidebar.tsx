@@ -8,6 +8,7 @@ import { cn } from '@/lib/cn'
 import type { NavItem } from '@/types/enviroguard'
 
 interface SidebarProps {
+  isDesktopOpen?: boolean
   isMobileOpen: boolean
   onCloseMobile: () => void
 }
@@ -75,22 +76,11 @@ function SidebarContent({
   }
 
   return (
-    <div className="flex h-full flex-col bg-surface px-4 pt-6 pb-5">
-      <div className="mb-5 flex items-center justify-between gap-2 px-1.5">
-        <NavLink
-          to="/"
-          onClick={onCloseMobile}
-          className="flex min-w-0 items-center gap-2.5 rounded-lg px-1.5 py-0.5"
-        >
-          <img
-            src="/assets/enviroguard-logo.png"
-            alt="EnviroGuard logo"
-            className="h-8 w-8 shrink-0 object-contain"
-          />
-          <span className="truncate text-base leading-none font-bold tracking-tight text-ink-strong">
-            EnviroGuard
-          </span>
-        </NavLink>
+    <div className="flex h-full flex-col bg-surface px-4 pt-5 pb-5">
+      <div className="mb-3 flex items-center justify-between gap-2 px-3">
+        <p className="text-[11px] font-semibold tracking-[0.1em] text-ink-subtle uppercase">
+          Navigation
+        </p>
 
         {showCloseButton && onCloseMobile && (
           <IconButton label="Close navigation menu" onClick={onCloseMobile}>
@@ -153,13 +143,19 @@ function SidebarContent({
   )
 }
 
-export function Sidebar({ isMobileOpen, onCloseMobile }: SidebarProps) {
+export function Sidebar({
+  isDesktopOpen = true,
+  isMobileOpen,
+  onCloseMobile,
+}: SidebarProps) {
   return (
     <>
       {/* Desktop sidebar */}
-      <aside className="hidden w-64 shrink-0 border-r border-border-subtle bg-surface lg:sticky lg:top-0 lg:block lg:h-screen">
-        <SidebarContent />
-      </aside>
+      {isDesktopOpen && (
+        <aside className="hidden w-64 shrink-0 border-r border-border-subtle bg-surface lg:sticky lg:top-14 lg:block lg:h-[calc(100vh-3.5rem)]">
+          <SidebarContent />
+        </aside>
+      )}
 
       {/* Mobile & tablet slide-over drawer */}
       {isMobileOpen && (
