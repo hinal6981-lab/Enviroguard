@@ -24,6 +24,7 @@ interface IndiaAirQualityMapProps {
   locations: LocationReading[]
   officialStations: OfficialStation[]
   selectedLocationId: string | null
+  focusCoordinates?: { latitude: number; longitude: number } | null
   onSelectLocation: (id: string) => void
 }
 
@@ -43,10 +44,12 @@ function MapViewportController({
   locations,
   officialStations,
   selectedLocationId,
+  focusCoordinates,
 }: {
   locations: LocationReading[]
   officialStations: OfficialStation[]
   selectedLocationId: string | null
+  focusCoordinates?: { latitude: number; longitude: number } | null
 }) {
   const map = useMap()
 
@@ -69,6 +72,13 @@ function MapViewportController({
       return
     }
 
+    if (focusCoordinates) {
+      map.flyTo([focusCoordinates.latitude, focusCoordinates.longitude], 10, {
+        duration: 0.65,
+      })
+      return
+    }
+
     const coords: Array<[number, number]> = [
       ...locations.map((loc) => [loc.latitude, loc.longitude] as [number, number]),
       ...officialStations.map(
@@ -83,7 +93,7 @@ function MapViewportController({
 
     const bounds = L.latLngBounds(coords)
     map.fitBounds(bounds, { padding: [48, 48], maxZoom: 9 })
-  }, [locations, officialStations, selectedLocationId, map])
+  }, [locations, officialStations, selectedLocationId, focusCoordinates, map])
 
   return null
 }
@@ -96,6 +106,7 @@ export function IndiaAirQualityMap({
   locations,
   officialStations,
   selectedLocationId,
+  focusCoordinates,
   onSelectLocation,
 }: IndiaAirQualityMapProps) {
   const defaultStationIcon = useMemo(() => createOfficialStationIcon(false), [])
@@ -119,6 +130,7 @@ export function IndiaAirQualityMap({
           locations={locations}
           officialStations={officialStations}
           selectedLocationId={selectedLocationId}
+          focusCoordinates={focusCoordinates}
         />
 
         {/* Layer 1: Regional model reference points (circular markers) */}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import {
   AlertCircle,
   Bookmark,
@@ -12,7 +12,8 @@ import {
   Wind,
   X,
 } from 'lucide-react'
-import { Link } from 'react-router-dom'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
+import type { GlobalSearchTarget } from '@/app/layouts/GlobalLocationSearchModal'
 import { Badge } from '@/components/ui/Badge'
 import { PageHeader } from '@/components/ui/PageHeader'
 import { Panel } from '@/components/ui/Panel'
@@ -94,6 +95,9 @@ export function PollutionMapPage() {
     if (trimmed.length < 2) {
       return
     }
+    if (searchedPlace && searchQuery === searchedPlace.label) {
+      return
+    }
 
     const controller = new AbortController()
     const timer = window.setTimeout(() => {
@@ -122,9 +126,9 @@ export function PollutionMapPage() {
       window.clearTimeout(timer)
       controller.abort()
     }
-  }, [searchQuery])
+  }, [searchQuery, searchedPlace])
 
-  const handleSelectIndiaPlace = async (place: IndiaPlaceResult) => {
+  const handleSelectIndiaPlace = useCallback(async (place: IndiaPlaceResult) => {
     setSearchedPlace(place)
     setGeoResults([])
     setSearchQuery(place.label)
@@ -145,7 +149,45 @@ export function PollutionMapPage() {
     } finally {
       setIsLoadingSearchedModel(false)
     }
-  }
+  }, [])
+
+  const routerLocation = useLocation()
+  const navigate = useNavigate()
+  const handledNavKeyRef = useRef<string | null>(null)
+
+  useEffect(() => {
+    const routeState = routerLocation.state as {
+      selectedSearchTarget?: GlobalSearchTarget
+    } | null
+    const target = routeState?.selectedSearchTarget
+    if (!target || handledNavKeyRef.current === routerLocation.key) return
+
+    handledNavKeyRef.current = routerLocation.key
+
+    void Promise.resolve().then(() => {
+      if (target.kind === 'station') {
+        setShowOfficialStations(true)
+        setSelectedState('all')
+        setSearchedPlace(null)
+        setSearchedModelReading(null)
+        setSearchQuery(target.label)
+        setGeoResults([])
+        setSelectedId(target.stationId)
+      } else {
+        setShowModelPoints(true)
+        setCategoryFilter('all')
+        void handleSelectIndiaPlace(target.place)
+      }
+
+      navigate(routerLocation.pathname, { replace: true, state: null })
+    })
+  }, [
+    handleSelectIndiaPlace,
+    navigate,
+    routerLocation.key,
+    routerLocation.pathname,
+    routerLocation.state,
+  ])
 
   const clearSearchedPlace = () => {
     setSearchedPlace(null)
@@ -169,7 +211,12 @@ export function PollutionMapPage() {
   const filteredOfficialStations = useMemo(() => {
     if (!showOfficialStations) return []
     const query = searchQuery.trim().toLowerCase()
-    if (!query || searchedPlace) return officialState.stations
+    const hasSelectedStation =
+      Boolean(selectedId) &&
+      officialState.stations.some((station) => station.id === selectedId)
+    if (!query || searchedPlace || hasSelectedStation) {
+      return officialState.stations
+    }
     return officialState.stations.filter(
       (station) =>
         station.name.toLowerCase().includes(query) ||
@@ -177,7 +224,13 @@ export function PollutionMapPage() {
         station.state.toLowerCase().includes(query) ||
         station.providerLabel.toLowerCase().includes(query),
     )
-  }, [officialState.stations, searchQuery, searchedPlace, showOfficialStations])
+  }, [
+    officialState.stations,
+    searchQuery,
+    searchedPlace,
+    selectedId,
+    showOfficialStations,
+  ])
 
   const nearbyOfficialStations = useMemo(() => {
     if (!searchedPlace) return []
@@ -513,21 +566,19 @@ export function PollutionMapPage() {
               <div className="flex h-[380px] items-center justify-center rounded-xl border border-border-subtle bg-surface-muted text-xs text-ink-subtle sm:h-[460px]">
                 Loading regional air-quality map data...
               </div>
-            ) : filteredLocations.length === 0 &&
-              filteredOfficialStations.length === 0 ? (
-              <div className="flex h-[380px] flex-col items-center justify-center rounded-xl border border-dashed border-border-input bg-surface-muted px-4 text-center sm:h-[460px]">
-                <p className="text-sm font-semibold text-ink">
-                  No matching locations on visible layers
-                </p>
-                <p className="mt-1 text-xs text-ink-subtle">
-                  Select another State/UT, enable a layer, or search any Indian city above.
-                </p>
-              </div>
             ) : (
               <IndiaAirQualityMap
                 locations={filteredLocations}
                 officialStations={filteredOfficialStations}
                 selectedLocationId={selectedId}
+                focusCoordinates={
+                  searchedPlace
+                    ? {
+                        latitude: searchedPlace.latitude,
+                        longitude: searchedPlace.longitude,
+                      }
+                    : null
+                }
                 onSelectLocation={setSelectedId}
               />
             )}
@@ -747,6 +798,21 @@ export function PollutionMapPage() {
                   )}
                 </div>
               )}
+            </div>
+          ) : searchedPlace ? (
+            <div className="mt-4 rounded-xl border border-border-muted bg-canvas p-4 text-xs">
+              <p className="text-sm font-bold text-ink-strong">
+                {searchedPlace.name}, {searchedPlace.state}
+              </p>
+              <p className="mt-1 text-[11px] text-ink-subtle tabular-nums">
+                {searchedPlace.latitude.toFixed(4)}° N,{' '}
+                {searchedPlace.longitude.toFixed(4)}° E
+              </p>
+              <p className="mt-3 text-ink-secondary">
+                {isLoadingSearchedModel
+                  ? 'Loading Open-Meteo / CAMS modeled air-quality estimate...'
+                  : 'Modeled air-quality data is currently unavailable for this location.'}
+              </p>
             </div>
           ) : (
             <p className="mt-4 rounded-xl border border-dashed border-border-input bg-surface-muted p-4 text-xs text-ink-subtle">
