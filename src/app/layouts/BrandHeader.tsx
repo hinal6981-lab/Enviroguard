@@ -1,9 +1,19 @@
+import { Menu } from 'lucide-react'
 import { Link } from 'react-router-dom'
+import { IconButton } from '@/components/ui/IconButton'
 
-export function BrandHeader() {
+interface BrandHeaderProps {
+  isMobileMenuOpen?: boolean
+  onOpenMobileMenu?: () => void
+}
+
+export function BrandHeader({
+  isMobileMenuOpen = false,
+  onOpenMobileMenu,
+}: BrandHeaderProps) {
   return (
-    <div
-      className="border-b border-border-subtle px-4 py-3 sm:py-4"
+    <header
+      className="relative border-b border-border-subtle px-12 py-3 sm:py-4 lg:px-4"
       style={{
         background:
           'radial-gradient(ellipse at 50% 0%, color-mix(in srgb, var(--color-forest-600) 14%, transparent) 0%, var(--color-sage-50) 48%, var(--color-surface) 100%)',
@@ -22,6 +32,19 @@ export function BrandHeader() {
           EnviroGuard
         </span>
       </Link>
-    </div>
+
+      {onOpenMobileMenu && (
+        <div className="absolute top-1/2 right-3 -translate-y-1/2 lg:hidden">
+          <IconButton
+            label="Open navigation menu"
+            aria-expanded={isMobileMenuOpen}
+            aria-controls="mobile-sidebar"
+            onClick={onOpenMobileMenu}
+          >
+            <Menu size={20} aria-hidden="true" />
+          </IconButton>
+        </div>
+      )}
+    </header>
   )
 }
